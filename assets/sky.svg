@@ -1,0 +1,29 @@
+<svg aria-hidden="true" class="scene" viewBox="0 0 520 264" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+   <linearGradient id="atmosphere" x1="1" y1="0" x2=".15" y2=".92"><stop stop-color="#9acbff"/><stop offset=".44" stop-color="#c7e4ff"/><stop offset="1" stop-color="#e5f2ff"/></linearGradient>
+   <linearGradient id="clouds" x2=".21" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
+   <linearGradient id="paper" x1=".5" x2=".68" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e7f3ff"/></linearGradient>
+   <linearGradient id="shade" x1="1" y1="0" x2="0" y2=".9"><stop stop-color="#85b4f1"/><stop offset="1" stop-color="#4074cd"/></linearGradient>
+   <linearGradient id="mist"><stop stop-color="#e9f4ff"/><stop offset=".28" stop-color="#e9f4ff" stop-opacity=".92"/><stop offset=".66" stop-color="#e9f4ff" stop-opacity="0"/></linearGradient>
+   <linearGradient id="far" x2=".38" y2=".94"><stop stop-color="#b4daff"/><stop offset="1" stop-color="#dcefff"/></linearGradient>
+ </defs>
+ <path fill="url(#atmosphere)" d="M0 0h520v264H0z"/>
+ <path d="M187 71q3-8 15-7c-2-16 18-25 30-15 10-40 61-37 66-4q24-5 29 17 17-3 20 9Z" fill="#f5fbff" opacity=".52" transform="translate(34 10) scale(.75)"/>
+ <circle cx="480" cy="113" r="3" opacity=".7" fill="white"/><circle cx="326" cy="69" r="2.5" opacity=".87" fill="white"/><circle cx="259" cy="102" r="2" opacity=".8" fill="white"/>
+ <path d="M520 97Q492 94 482 124C465 116 443 126 441 147q-20-8-32 11l-27 4 138 17Z" fill="#eef8ff" opacity=".69"/>
+ <path d="M520 128C490 121 469 146 470 166 446 157 430 166 424 186Q393 177 379 203L520 230Z" fill="url(#clouds)"/>
+ <path d="M151 264V215Q163 187 199 195Q207 162 242 159Q278 159 290 188Q322 183 335 211L360 214 380 264Z" fill="#f3faff" opacity=".88"/>
+ <path d="M123 264q40-60 102-40C251 184 307 180 345 222Q378 200 397 219C419 183 446 184 475 194Q486 173 520 171V264Z" fill="url(#far)"/>
+ <path d="M204 264q32-26 74-19c16-28 65-31 83-11 20-29 68-39 94-15Q480 180 520 190v74" fill="#a8d2fc"/>
+ <path d="M348 264q28-19 57-12 10-24 41-24 39-31 74-14v50Z" fill="#91bff4"/>
+ <path d="M0 0h520v264H0z" fill="url(#mist)"/>
+ <path d="M241 223C285 229 319 214 324 189C328 164 293 166 295 187C297 210 343 197 359 153" fill="none" stroke="#477bd2" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="5 7.5" opacity=".87"/>
+ <g transform="translate(0 -4) rotate(-7 385 114)">
+  <path d="M313 111 456 71 403 166 373 142 348 156 346 132Z" fill="#558bdf" opacity=".17" transform="translate(1 6)"/>
+  <path d="M308 106 460 71 402 166 365 137 350 150 345 122Z" fill="url(#paper)"/>
+  <path d="m345 122 115-51-96 62-14 17Z" fill="url(#shade)"/>
+  <path d="m350 150 14-17 13 10Z" fill="#345fb1"/>
+  <path d="m364 133 96-62-58 95Z" fill="#fbfdff"/>
+  <path d="m308 106 152-35-115 51Z" fill="white"/>
+ </g>
+</svg>

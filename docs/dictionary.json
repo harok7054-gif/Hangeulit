@@ -1,0 +1,15 @@
+{
+  "headwords": 101333,
+  "sense_rows": 172492,
+  "word_english_pairs": 301552,
+  "multi_translation_headwords": 53592,
+  "with_wordnet": 23360,
+  "lead_source": {
+    "N": 36554,
+    "R": 3518,
+    "L": 19661,
+    "K": 40998,
+    "B": 513,
+    "E": 89
+  }
+}

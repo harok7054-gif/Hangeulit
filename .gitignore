@@ -1,0 +1,17 @@
+.cache/
+.venv/
+__pycache__/
+*.pyc
+*.so
+ml/sim*.png
+ml/xtest.bin
+ml/ytest.bin
+ml/tmp*.pt
+ml/temp.pt
+ml/fine.pt
+ml/model.pt
+ml/infer.wasm
+dist/
+raw/
+node_modules/
+.DS_Store

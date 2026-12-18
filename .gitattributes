@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.pt binary
+*.bin binary
+*.wasm binary
+*.woff2 binary
+*.gz binary
+Hangeulit_Offline.html -text -diff
+data/v1.txt -text
