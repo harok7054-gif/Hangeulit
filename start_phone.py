@@ -56,9 +56,10 @@ def main():
     content=Path(__file__).with_name('Hangeulit_Personal_Lab.html').read_bytes()
     route='/'+secrets.token_hex(5)
     with ThreadingHTTPServer((address,args.port),handler(content,route)) as host:
-        print('신뢰하는 개인 Wi-Fi에서만 사용하세요. 같은 Wi-Fi에 연결한 휴대폰의 Safari에서 아래 주소를 여세요.')
+        print('신뢰하는 개인 Wi-Fi에서만 사용하세요. 같은 Wi-Fi에 연결한 휴대폰이나 태블릿의 브라우저에서 아래 주소를 여세요.')
         print(f'\nhttp://{address}:{host.server_port}{route}\n',flush=True)
-        print('필기는 휴대폰에 저장됩니다. 화면이 열린 뒤 Ctrl+C로 서버를 종료할 수 있습니다.')
+        print('등록한 필기는 화면을 연 브라우저가 보관합니다. 임시 보관 안내가 뜨면 닫기 전에 내보내세요.')
+        print('화면이 열린 뒤 Ctrl+C로 파일 제공을 종료할 수 있습니다.')
         try:host.serve_forever()
         except KeyboardInterrupt:pass
 if __name__=='__main__':

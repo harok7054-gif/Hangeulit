@@ -557,12 +557,6 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
 #teach:disabled{opacity:.56}
 #records{color:#506585;padding-inline:10px;gap:9px;font-size:.91rem;font-weight:540}
 #records b{line-height:1;font-size:1.4rem;color:#7790b2}
-#practice{position:absolute;top:12px;left:14px;right:14px;z-index:2;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:6px;font-size:.94rem;color:#1555bc}
-#practice span{font-weight:640;overflow-wrap:anywhere}
-#practice button{pointer-events:auto;color:#657693;font-size:.84rem;padding:0 12px;border:1px solid #e1e8f2}
-#practice button,#practice span{background:rgba(246,249,255,.94);padding:10px;border-radius:10px}
-.sheet:has(#practice:not([hidden])) #status{display:none}
-#practice:has(~ #placeholder[hidden]){opacity:.76}
 .labCounters,.backup,.saveChoices,.coachRow,.cutLine,.inkRecord{display:flex;align-items:center;gap:10px}
 .labCounters>div{border-radius:16px;background:#f0f5fe;padding:14px 17px;flex:1;color:#4e6792;font-size:.86rem;font-weight:560}
 .labCounters>div+div{background:#eaf8f3;color:#376e61}
@@ -601,12 +595,69 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
 @media(max-width:860px){.inkBar{margin:6px 0 0}.inkBar button{min-height:44px}.outputSide{margin-top:4px}.labTag{font-size:.77rem;padding:5px 7px}.langs,.identity+.vr{display:none}}
 @media(max-width:480px){body:not(.widePad) .paper{height:clamp(201px,calc(100svh - 529px - var(--safe-t) - var(--safe-b)),334px)}#teach{padding-inline:11px}.piece svg{height:69px}.labCounters>div{padding:13px}.backup{gap:5px}.backup button{font-size:.86rem}.inkBar{gap:0}#records{padding:0 6px}.cutLine button{font-size:.8rem}}
 @media(max-width:350px){#records,#teach{font-size:.81rem}.saveChoices button{font-size:.81rem}.coachRow button{font-size:.86rem;padding-inline:13px}.labTag{font-size:.74rem}.navActions{gap:0}.cutLine span{width:100%}.cutLine button{flex:1}}
+/* Keep the prompt outside the drawing surface so pen strokes can start near an edge. */
+#practice,.wordPick,.focusHeader{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#practice,.wordPick{order:1;padding:10px 12px 10px 16px;border-radius:17px;border:1px solid #dce7f7;background:linear-gradient(105deg,#ebf3ff,#f8fbff)}
+#practice{margin:0 0 10px;scroll-margin-top:8px;background:#e7f1ff}
+.wordPick{margin:10px 0 0}
+.pickText,.practiceTarget{flex:1;min-width:0;line-height:1.2}
+.pickText small,.practiceTarget small{display:block;color:#4a678d;font-weight:530;font-size:.79rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pickText strong,.practiceTarget strong{display:block;color:#132f59;letter-spacing:-.03em;font-size:1.36rem;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+#practice button,.wordPick button,.focusHeader button{min-height:44px;font-size:.91rem;font-weight:620;border-radius:12px;gap:6px}
+#practice button,.wordPick .changePick,.focusHeader button{color:#235ab7}
+#practice button,.wordPick .changePick{background:white;border:1px solid #d9e5f6;padding-inline:12px}
+#practice .i,.changePick .i{width:19px;height:19px}
+.wordPick .changePick{width:44px;padding:0}
+.wordPick .primary{padding-inline:15px}
+#practice #stopPractice{color:#475f81}
+#storeLocation{margin:10px 0 6px;font-size:.89rem;color:#53698a;font-weight:530}
+.storeAlert,#storeLocation.storeAlert,#modalBody .storeAlert{order:1;background:#fff1d9;border-radius:9px;color:#884407;font-size:.88rem;line-height:1.45;padding:9px 12px;margin:8px 0}
+#coach{margin:12px 0 4px}
+#coach .wordPick{margin:7px 0}
+#coach select{min-height:44px;font-size:.94rem;padding-block:6px}
+#coach h3,.labBackup h3{font-size:1.035rem;line-height:1.35}
+#coach .labHint{margin:8px 0 4px;font-size:.86rem}
+.labBackup{margin:18px 0 10px}
+#modalBody .labBackup .labPrivacy{margin:6px 0 10px}
+#modalBody #compareNow{margin-top:12px}
+#teach:not(:disabled){min-height:44px}
+@media (max-width:860px){
+  .wordPick{margin:6px 0 5px}
+  #practice{margin:0 0 7px}
+  #practice,.wordPick{padding:8px 9px 8px 13px;gap:6px;border-radius:14px}
+  .pickText strong,.practiceTarget strong{font-size:1.22rem;margin-top:2px}
+}
+@media (max-width:480px),(max-height:510px) and (orientation:landscape){
+  .wordPick .primary,#practice button{padding-inline:10px}
+  .wordPick button,#practice button{font-size:.86rem}
+  .wordPick small,#practice small{font-size:.75rem}
+  #modalBody .wordPick{padding-inline:10px 7px}
+  .wordPick,.practiceTarget,.pickText{min-width:0}
+  #practice #skipWord .i{display:none}
+}
+@media(max-width:350px){
+  #practice,.wordPick{gap:4px;padding-inline:8px 6px}
+  #practice button,.wordPick .primary{padding-inline:8px}
+  #coach select{font-size:.88rem}
+  #practice small,.wordPick small{font-size:.72rem}
+}
+@media(min-width:861px) and (max-height:950px){
+  .paper{height:clamp(290px,calc(100svh - 352px),565px)}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .paper,.widePad .paper{height:clamp(164px,calc(100svh - 210px),300px)}
+}
+#labNav{display:flex;gap:4px;padding:4px;background:#eff3f9;border-radius:14px;margin:14px 0}
+#labNav button{flex:1;min-height:44px;font-size:.94rem;font-weight:620;color:#5b6f90}
+#labNav [aria-pressed=true]{background:white;box-shadow:0 2px 6px #1c42781a;color:#1557ca}
+#backupHint:not(:empty){font-size:.87rem;line-height:1.5;color:#2556a1;margin-top:9px;overflow-wrap:anywhere}
 
 </style>
 </head>
 <body>
 <noscript><div style="padding:1.3rem;line-height:1.6">필기판을 이용하려면 스크립트를 실행할 수 있는 브라우저가 필요합니다. 아이폰의 파일 미리보기라면 기존 한글잇과 이 실험판은 별도입니다.</div></noscript>
 <svg class="icon-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h2.5c5 0 7 12 12.5 12h3m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c2 0 3.4-1.9 4.5-3.6M14 9.5C15.4 7.2 16.3 6 18 6h3m-3.5-3.5L21 6l-3.5 3.5"/></symbol>
  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.7C6 3.75 6.75 3 7.7 3h8.6c.95 0 1.7.75 1.7 1.7V21l-6-3.9L6 21Z"/></symbol>
  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3.8 18.7V5a2.5 2.5 0 0 1 2.5-2.5h13.1v14H6.3a2.5 2.5 0 0 0 0 5h13.1M18 16.5v5M9 2.5V11l2.6-1.7 2.7 1.7V2.5"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.25"/><path d="m9.5 4.1.6-2h3.8l.6 2 2.05.9 1.9-1 2.65 2.75-.95 1.85.8 2 2.05.7v3.5l-2.05.7-.8 2 1 1.9-2.7 2.65-1.9-.95-2.05.85-.6 2h-3.8l-.6-2-2.05-.85-1.9.95-2.7-2.65 1-1.9-.8-2-2.05-.7v-3.5l2.05-.7.8-2-.95-1.85L5.55 4l1.9 1Z" transform="translate(1.2 .25) scale(.9)"/></symbol>
@@ -645,7 +696,7 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
 <header class="mast">
   <div class="wrap nav">
     <div class="identity"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="brandBlue" x2=".92" y2="1"><stop stop-color="#5497ff"/><stop offset=".83" stop-color="#2664ed"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#brandBlue)"/><path d="M9 13.5q8.3-3.1 14-3.4c2.5-.2 3.5 1.3 1.55 3.1C20.4 17 9.6 26.6 12 28c2.3 1.55 11-6.3 13-6.4 1.7 0-.8 5.7 1 5.7 1.2.15 4-1.5 5.6-3.05" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="14" r="2.05" fill="#c5e6ff"/></svg>
-<span>한글잇</span><small class="labTag">학습실</small></div>
+<span>한글잇</span><small class="labTag">학습실 2.2</small></div>
     <span class="vr"></span>
     <div class="langs" aria-label="한국어에서 영어로 번역">
       <svg class="flag" aria-hidden="true" viewBox="0 0 36 24">
@@ -677,11 +728,14 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
       <button id="expand" class="sq" aria-pressed="false" aria-label="입력판 확대" title="입력판 확대"><svg class="i" aria-hidden="true"><use href="#i-expand"></use></svg></button>
       <label class="switchLabel">자동 인식<input id="auto" type="checkbox" role="switch" checked><span class="toggle"></span></label>
     </div>
+    <div id="practice" hidden>
+      <div class="practiceTarget" aria-live="polite"><small id="roundHint"></small><strong id="goalWord"></strong></div>
+      <button id="skipWord"><svg class="i" aria-hidden="true"><use href="#i-shuffle"></use></svg>건너뛰기</button><button id="stopPractice" aria-label="연습 종료">종료</button>
+    </div>
     <div class="paper">
       <div class="sheet dotted" id="sheet">
         <div id="status" data-kind="sample" role="status">예시</div>
         <canvas id="canvas" aria-label="한글 손글씨 입력판. 손가락, 펜 또는 마우스로 왼쪽부터 한 줄로 쓰세요." tabindex="0"></canvas>
-        <div id="practice" hidden><span></span><button id="stopPractice">연습 종료</button></div>
         <div id="placeholder" hidden>
           <div class="emptyWrite"><svg class="i" aria-hidden="true"><use href="#i-write"></use></svg></div>
           <strong>한글 단어를 써 보세요</strong>
@@ -706,6 +760,12 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
     <div class="inkBar">
       <button type="button" id="teach"><svg class="i" aria-hidden="true"><use href="#i-write"></use></svg><span>내 글씨 학습</span></button>
       <button type="button" id="records" aria-label="필기 기록 열기"><span id="recordCount">학습 0 · 평가 0</span><b aria-hidden="true">›</b></button>
+    </div>
+    <div id="volatileNote" class="storeAlert" role="status" hidden>임시 보관 중입니다. 닫기 전에 필기 기록에서 내보내세요.</div>
+    <div id="recommendation" class="wordPick">
+      <div class="pickText" aria-live="polite"><small id="pickReason"></small><strong id="pickWord"></strong></div>
+      <button id="reshuffle" class="changePick" aria-label="다른 단어 추천" title="다른 단어 추천"><svg class="i" aria-hidden="true"><use href="#i-shuffle"></use></svg></button>
+      <button id="randomStart" class="primary">연속 연습</button>
     </div>
     <div class="samples"><span>예시 단어</span><div id="examples"></div></div>
   </section>
@@ -103578,16 +103638,37 @@ function pairedTrial(baseline,custom,row){
   const b=custom(row.paths).items.slice(0,4).map(v=>v.w);
   return {label:row.label,base:a[0]||'—',personal:b[0]||'—',base4:a.includes(row.label),personal4:b.includes(row.label)};
 }
+// Inspect recent *training* handwriting with the unchanged model, before
+// looking at each label. Reuse predictions until those samples are removed.
+function reviewTraining(baseline){
+  let cache=new Map();
+  return rows=>{
+    const next=new Map(),signals=[];
+    for(const row of rows.filter(r=>r.role==='train').slice(-32)){
+      const key=JSON.stringify(row.paths);
+      const result=cache.get(key)||baseline(row.paths);
+      next.set(key,result);
+      const [first,second]=result.items;
+      const issue=first?.w!==row.label?'miss':
+        second&&first.score-second.score<=5?'close':
+        result.weak?'weak':'';
+      signals.push({word:row.label,issue});
+    }
+    cache=next;
+    return signals;
+  };
+}
 // One recognition service for both the worker and non-worker fallback.
 // Validation words are never sent to the gradient routine.
 function inkSession(weights,wasm,lex){
   const baseNet=loadBlend(weights,wasm),dict=buildDict(lex),before=engine(baseNet,dict);
+  const review=reviewTraining(before);
   let after=before;
   return packet=>{
     if(packet.train){
       const trained=personalize(baseNet,packet.train.filter(q=>q.role==='train'));
       after=trained===baseNet?before:engine(trained,dict);
-      return {ready:true,round:packet.round};
+      return {ready:true,round:packet.round,signals:review(packet.train)};
     }
     if(packet.compare){
       return {comparison:packet.compare.filter(q=>q.role==='test').map(row=>pairedTrial(before,after,row)),serial:packet.serial};
@@ -103644,10 +103725,11 @@ Object.assign(examples,{"황제":[[[26,0],[25,10],[25,22]],[[0,31],[40,31]],[[36
 
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg class="i" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';
-const lex=$('lex').textContent, dictMap=new Map(), keys=[];
+const lex=$('lex').textContent, dictMap=new Map(), keys=[],coachPool=[];
 for(const row of lex.split('\n')){
   if(!row)continue;
   let b=row.indexOf(' '),w=row.slice(1,b); dictMap.set(w,row.slice(b+1).split('|'));keys.push(w);
+  if(row[0]<='1'&&w.length>=2&&w.length<=4)coachPool.push(w);
 }
 const getPref=(name,defaultValue)=>{try{return JSON.parse(localStorage.getItem('haninkLab.'+name))??defaultValue}catch{return defaultValue}};
 const setPref=(name,value)=>{try{localStorage.setItem('haninkLab.'+name,JSON.stringify(value));return true}catch{return false}};
@@ -103668,10 +103750,25 @@ function setStatus(kind,txt){$('status').removeAttribute('title');$('status').hi
 function decode(text){const str=atob(text.trim()),u=new Uint8Array(str.length);for(let i=0;i<str.length;i++)u[i]=str.charCodeAt(i);return u;}
 let personal=[],useLearned=getPref('enabled',true)!==false,round=0,compareId=0,lastComparison=null;
 let profileFault=false,trainingNow=false,practice=null;
-try{ personal=checkedInk(getPref('handwriting',[])); }catch{ profileFault=true; }
+const profileKey='haninkLab.handwriting';
+let temporary=false,profileSnapshot=null;
+try{
+  profileSnapshot=localStorage.getItem(profileKey);
+  if(profileSnapshot===null){
+    localStorage.setItem('haninkLab.storageCheck','1');
+    localStorage.removeItem('haninkLab.storageCheck');
+  }
+}catch{temporary=true;}
+if(profileSnapshot!==null){
+  try{ personal=checkedInk(JSON.parse(profileSnapshot)); }catch{ profileFault=true; }
+}
 function fromReader(data){
   if(data.ready){
-    if(data.round===round){trainingNow=false;labStatus();}
+    if(data.round===round){
+      trainingNow=false;
+      updateReview(data.signals);
+      labStatus();
+    }
     return;
   }
   if(data.comparison){
@@ -104312,7 +104409,7 @@ function enableOffline(){
   function reportReady(){
     navigator.serviceWorker.ready.then(async registration=>{
       const check=await caches.match(new URL('./Hangeulit_Offline.html',location.href).href);
-      if(check?.headers.get('X-Hangeulit')==='inklab-b51a3ec80e50a7'&&registration.active){
+      if(check?.headers.get('X-Hangeulit')==='inklab-39699a5393bbe4'&&registration.active){
         clearTimeout(timer);showCacheState('ready');
       }
     }).catch(()=>showCacheState('open'));
@@ -104323,6 +104420,92 @@ function enableOffline(){
     clearTimeout(timer);showCacheState('open');
   });
 }
+// Build the practice pool once. Nothing in this file affects OCR ranking.
+const contrastSets=[
+  '기립 기입 기린 독립 설립 깽', '황제 화제 화재 형제 황자', '고착 교착 교차 도착',
+  '사랑 사람 사망', '벌금 월급 발급', '환경 환영 황혼', '발전 반전 발견',
+  '결정 결정적 결점 결정권', '책임 책임감 취임', '경험 시험 실험 체험',
+  '설명 생명 성명 혁명', '성장 시장 심장', '발음 반응 밝음', '기술 미술 예술',
+  '감각 감격 간격', '받침 아침 마침', '방향 방황 상황', '곧장 공장 광장',
+  '연결 해결 한결', '안전 안정 인정 일정', '과학 광학 공학', '대학 대화 대회',
+  '감정 강점 단점', '학생 학습 학교', '물질 물결 물체', '운동 감동 이동',
+  '한글 하늘 한강', '발표 목표 지표', '그림 글씨 이름 기름', '명령 명예 명절'
+];
+function wordShape(w){
+  let count=0,tail=0,cluster=0,vowel=0,tense=0;
+  for(const ch of w){
+    const n=ch.charCodeAt(0)-44032,c=n/588|0,v=(n/28|0)%21,t=n%28;
+    count+=strokesPerJamo[c]+strokesPerJamo[v+19]+strokesPerJamo[t+40];
+    if(t)tail++;
+    if([3,5,6,9,10,11,12,13,14,15,18].includes(t))cluster++;
+    if([9,10,11,14,15,16,19].includes(v))vowel++;
+    if([1,4,8,10,13].includes(c))tense++;
+  }
+  const reason=cluster?'겹받침':vowel?'복합 모음':tense?'된소리':tail>=2?'받침 여러 개':'획이 많은 글씨';
+  return {reason,hard:!!(cluster||vowel||tense||tail>=2||count/w.length>=7.5),cluster};
+}
+function wordCoach(pool,hasWord,rng=Math.random){
+  const all=[],hard=[],clusters=[],contrasts=[],recent=[];
+  for(const set of contrastSets){
+    const group=set.split(' ').filter(hasWord);
+    if(group.length<2)continue;
+    for(const word of group){
+      const other=group.find(w=>w!==word);
+      contrasts.push({word,reason:'혼동어 '+other});
+    }
+  }
+  for(const word of pool){
+    const feature=wordShape(word);
+    const item={word,reason:feature.reason};
+    all.push({word,reason:'고른 연습'});
+    if(feature.hard)hard.push(item);
+    if(feature.cluster)clusters.push(item);
+  }
+  let reviews=[],counts=new Map();
+  function refresh(signals){
+    counts=new Map();reviews=[];
+    const byWord=new Map();
+    for(const {word,issue} of signals){
+      counts.set(word,(counts.get(word)||0)+1);
+      if(!issue||!hasWord(word))continue;
+      const prev=byWord.get(word);
+      if(!prev||issue==='miss')byWord.set(word,issue);
+    }
+    for(const [word,issue] of byWord){
+      const reason=issue==='miss'?'기본 모델 오인식':issue==='close'?'후보 점수 근접':'인식 불확실';
+      reviews.push({word,reason});
+    }
+  }
+  function pick(items,avoid,even=false){
+    // Rejection sampling keeps most draws O(1), even with a large dictionary.
+    if(!items.length)return;
+    for(let i=0;i<24;i++){
+      const item=items[Math.floor(rng()*items.length)];
+      if(recent.includes(item.word)||avoid===item.word||!hasWord(item.word))continue;
+      if(!even&&counts.has(item.word)&&rng()>1/Math.sqrt(1+counts.get(item.word)))continue;
+      return item;
+    }
+    return items.find(item=>!recent.includes(item.word)&&avoid!==item.word&&hasWord(item.word));
+  }
+  function draw(mode='smart',avoid='',preferReview=false){
+    const even=mode==='mix';
+    let choice;
+    if(!even){
+      if(reviews.length&&(preferReview||rng()<.45))choice=pick(reviews,avoid);
+      if(!choice){
+        const roll=rng();
+        choice=pick(roll<.28?contrasts:roll<.42?clusters:hard,avoid);
+      }
+    }
+    choice=choice||pick(all,avoid,true);
+    if(!choice)throw Error('연습 후보가 부족합니다.');
+    recent.push(choice.word);
+    if(recent.length>8)recent.shift();
+    return choice;
+  }
+  return {draw,refresh,summary:()=>({all:all.length,hard:hard.length,clusters:clusters.length,contrasts:contrasts.length,reviews:reviews.length})};
+}
+
 // Only a deliberate save creates a label. Neither the live guess, the demo nor
 // the practice prompt is allowed to bias the recognizer or add training data.
 function hasHandwriting(){
@@ -104332,6 +104515,65 @@ function countLabels(rows=personal){
   const train=rows.filter(q=>q.role==='train').length;
   return {train,test:rows.length-train};
 }
+const coach=wordCoach(coachPool,w=>dictMap.has(w));
+let coachMode=getPref('coachMode','smart')==='mix'?'mix':'smart';
+let suggestion=coach.draw(coachMode),initialPick=true;
+
+function updateReview(signals){
+  coach.refresh(signals);
+  const n=coach.summary().reviews;
+  if(initialPick&&!practice&&(!modal.open||$('coach')?.hidden)&&!hasHandwriting()&&coachMode==='smart'&&n){
+    suggestion=coach.draw(coachMode,'',true);
+  }
+  initialPick=false;
+  showPick();
+}
+function showPick(){
+  for(const prefix of ['pick','panel']){
+    if(!$(prefix+'Word'))continue;
+    $(prefix+'Word').textContent=suggestion.word;
+    $(prefix+'Reason').textContent='추천 · '+suggestion.reason;
+  }
+  if($('reviewCount')){
+    const n=coach.summary().reviews;
+    $('reviewCount').textContent=coachMode==='mix'?'사전에서 2~4글자 단어를 무작위로 뽑아요.':n?'최근 학습 필기에서 복습할 단어 '+n+'개를 찾았어요.':'겹받침과 복합 모음, 서로 헷갈리는 단어를 우선해요.';
+  }
+}
+function anotherWord(avoid=''){
+  initialPick=false;
+  suggestion=coach.draw(coachMode,avoid);
+  showPick();
+}
+function scrollToPad(){
+  const focus=practice?$('practice'):$('sheet');
+  if(focus.getBoundingClientRect().top<0)focus.scrollIntoView({block:'start'});
+}
+function beginPractice(word,continuous){
+  if(pointer||practice)return;
+  if(!/^[가-힣]{1,8}$/.test(word)||!dictMap.has(word)){
+    if($('labError'))$('labError').textContent='사전에 있는 단어를 고르거나 직접 수정에서 먼저 추가하세요.';
+    else{anotherWord();toast('다른 단어를 골랐어요.');}
+    return;
+  }
+  if(profileFault||personal.length+(continuous?1:5)>INK_LIMIT){
+    recordPanel();
+    if(!profileFault)$('labError').textContent='저장할 자리가 부족해요. 내보내기로 백업한 뒤 기록을 정리해 주세요.';
+    return;
+  }
+  if(hasHandwriting()&&!confirm('아직 저장하지 않은 필기를 지우고 연습을 시작할까요?'))return;
+  initialPick=false;
+  practice={word,step:0,continuous,reason:continuous?suggestion.reason:''};
+  if(modal.open)modal.close();
+  resetBoard();scrollToPad();
+}
+function advancePractice(skip){
+  if(!practice?.continuous||pointer)return;
+  if(skip&&hasHandwriting()&&!confirm('쓰던 필기를 저장하지 않고 다음 단어로 넘어갈까요?'))return;
+  anotherWord(practice.word);
+  practice.word=suggestion.word;practice.reason=suggestion.reason;
+  if(!skip)practice.step++;
+  resetBoard();scrollToPad();
+}
 function labStatus(){
   const n=countLabels(),live=hasHandwriting();
   $('teach').querySelector('span').textContent=practice?'정답 확인':live?'정답 등록':'내 글씨 학습';
@@ -104339,26 +104581,47 @@ function labStatus(){
   $('records').disabled=!!pointer;
   $('recordCount').textContent=profileFault?'저장 형식 확인':trainingNow?'학습 중…':
     (n.train&&!useLearned?'꺼짐 · ':'')+'학습 '+n.train+' · 평가 '+n.test;
+  $('volatileNote').hidden=!temporary;
   $('practice').hidden=!practice;
+  $('recommendation').hidden=!!practice||!!(ink.length&&!example)||!!pointer;
+  $('examples').parentElement.hidden=!!practice;
   if(practice){
-    $('practice').firstElementChild.textContent='‘'+practice.word+'’  '+(practice.step<3?'학습':'평가')+'  '+(practice.step+1)+'/5';
+    $('goalWord').textContent=practice.word;
+    $('roundHint').textContent=practice.continuous?
+      practice.reason+' · '+practice.step+'개 완료':
+      (practice.step<3?'학습용':'평가 전용')+' · '+(practice.step+1)+'/5';
+    $('skipWord').hidden=!practice.continuous;
+    $('skipWord').disabled=$('stopPractice').disabled=!!pointer;
     $('placeholder').querySelector('strong').textContent='‘'+practice.word+'’ 따라 쓰기';
   }else $('placeholder').querySelector('strong').textContent=prefs.stylusOnly?'펜으로 한글 단어를 써 보세요':'한글 단어를 써 보세요';
 }
 function resetBoard(){
   cancel();ink=[];undos=[];redos=[];example='';base={...viewSize};viewport();tool(false);paint();schedule();
 }
-function profileSave(next,refit=true){
+function profileSave(next,refit=true,refreshResult=true){
   if(profileFault){alert('저장된 필기 형식을 먼저 확인하세요.');return false;}
   try{ next=checkedInk(next); }catch(e){alert(e.message);return false;}
-  if(!setPref('handwriting',next)){
-    alert('브라우저의 저장 공간이 부족하거나 저장을 허용하지 않습니다. 기존 기록은 그대로입니다.');return false;
+  if(!temporary){
+    try{
+      if(localStorage.getItem(profileKey)!==profileSnapshot){
+        alert('다른 창에서 기록이 바뀌었어요. 기존 기록을 덮어쓰지 않았습니다. 이 창을 새로 열고 다시 시도하세요.');return false;
+      }
+      const encoded=JSON.stringify(next);
+      localStorage.setItem(profileKey,encoded);
+      profileSnapshot=encoded;
+    }catch{
+      alert('저장 공간이 부족하거나 저장이 차단됐어요. 기존 기록을 내보낸 뒤 공간을 확보해 주세요.');return false;
+    }
+  }
+  if(next.length<personal.length&&refit){
+    coach.refresh([]);
+    anotherWord();
   }
   personal=next;compareId++;lastComparison=null;
   if(refit){
     round++;cancel();trainingNow=next.some(r=>r.role==='train');
     sendReader(trainPacket());
-    if(ink.length&&prefs.auto)recognize();
+    if(refreshResult&&ink.length&&prefs.auto)recognize();
   }
   labStatus();return true;
 }
@@ -104378,7 +104641,7 @@ function thumb(paths){
 }
 function captureWord(){
   if(pointer)return;
-  if(!hasHandwriting()){recordPanel();return;}
+  if(!hasHandwriting()){recordPanel('learn');return;}
   const paths=normalizeSample(ink.map(s=>s.p));
   const predicted=current;
   let cuts=[],oldLength=0;
@@ -104386,18 +104649,20 @@ function captureWord(){
     '<div class="labField"><label for="groundTruth">직접 쓴 단어</label><input id="groundTruth" autocomplete="off" maxlength="8" spellcheck="false" placeholder="한글 1~8글자"></div>'+
     '<p id="guessHint" class="labHint"></p><div id="partition"></div><div id="splitHelp" class="labHint"></div>'+
     '<div id="labError" role="alert"></div><div class="saveChoices"><button class="primary" id="saveTrain">학습에 저장</button><button id="saveTest">평가에만 저장</button></div>'+
-    '<p class="labPrivacy">정답과 획 좌표를 이 브라우저에 저장합니다. 평가 필기는 학습에 쓰지 않습니다.</p>');
+    (temporary?'<p class="storeAlert">이 창에서만 임시 보관합니다. 닫거나 새로고침하기 전에 내보내세요.</p>':
+      '<p class="labPrivacy">정답과 획 좌표를 이 브라우저에 저장합니다. 평가 필기는 학습과 추천에서 제외합니다.</p>'));
   $('guessHint').textContent=practice?'칸마다 해당 글자가 맞는지 확인하세요.':(predicted?'현재 표시된 단어는 ‘'+predicted+'’입니다. ':'')+'정답을 직접 입력하세요.';
   const input=$('groundTruth');
   input.value=practice?.word||'';
   if(practice){
     input.readOnly=true;
-    $('saveTrain').hidden=practice.step>=3;
-    $('saveTest').hidden=practice.step<3;
+    $('saveTrain').hidden=!practice.continuous&&practice.step>=3;
+    $('saveTest').hidden=practice.continuous||practice.step<3;
+    if(practice.continuous)$('saveTrain').textContent='학습에 저장하고 다음 단어';
   }
   function review(){
     const label=input.value.trim().normalize('NFC');
-    const valid=/^[가-힣]{1,8}$/.test(label)&&label.length<=paths.length;
+    const valid=/^[가-힣]{1,8}$/.test(label)&&label.length<=paths.length&&paths.length>=2;
     $('labError').textContent=label&&!valid?'한글 한 단어를 입력하고 획 수를 확인하세요.':'';
     const region=$('partition');region.replaceChildren();$('splitHelp').textContent='';
     $('saveTest').disabled=$('saveTrain').disabled=!valid;
@@ -104431,19 +104696,30 @@ function captureWord(){
     if(!dictMap.has(label))$('labError').textContent='이 단어는 사전에 없어 단어 후보로 뜨지 않아요. 직접 수정에서 먼저 추가할 수 있어요.';
   }
   function save(role){
+    if(!modal.open||$('saveTrain').disabled)return;
+    if(practice&&role!==(!practice.continuous&&practice.step>=3?'test':'train'))return;
     const label=input.value.trim().normalize('NFC');
     const row={role,label,paths,cuts};
     if(personal.some(r=>inkKey(r)===inkKey(row))){$('labError').textContent='이미 기록한 필기예요. 새로 써 주세요.';return;}
-    if(!profileSave([...personal,row],role==='train'))return;
+    if(!profileSave([...personal,row],role==='train',false))return;
     if(role==='train'&&!useLearned){useLearned=true;setPref('enabled',true);}
     modal.close();
+    if(practice?.continuous){
+      if(personal.length>=INK_LIMIT){
+        practice=null;resetBoard();recordPanel();
+      }else{
+        advancePractice(false);
+        toast(temporary?'임시 보관했어요. 닫기 전에 내보내세요.':'‘'+label+'’ 저장 완료');
+      }
+      return;
+    }
     const finished=practice&&++practice.step===5;
-    if(finished)practice=null;
+    if(finished){practice=null;anotherWord(label);}
     resetBoard();
     if(finished){recordPanel();compare();return;}
     if(practice&&practice.step===3)toast('이제 두 번 새로 써서 평가합니다.');
-    else toast(role==='train'?'학습 기록에 저장했어요.':'평가 기록에만 저장했어요.');
-    if($('sheet').getBoundingClientRect().top<0)$('sheet').scrollIntoView({block:'start'});
+    else toast(temporary?'임시 보관했어요. 닫기 전에 내보내세요.':role==='train'?'학습 기록에 저장했어요.':'평가 기록에만 저장했어요.');
+    scrollToPad();
   }
   input.oninput=review;
   $('saveTrain').onclick=()=>save('train');$('saveTest').onclick=()=>save('test');
@@ -104485,47 +104761,74 @@ function renderComparison(rows){
   out.appendChild(note);
 }
 function exportInk(){
-  const value=profileFault?getPref('handwriting',[]):personal;
-  const blob=new Blob([JSON.stringify({format:INK_FORMAT,records:value})],{type:'application/json'});
+  const value=profileFault?profileSnapshot:JSON.stringify({format:INK_FORMAT,records:personal});
+  const blob=new Blob([value],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Hangeulit_MyInk.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+  if($('backupHint'))$('backupHint').textContent='브라우저 다운로드 목록에서 Hangeulit_MyInk.json 파일이 저장됐는지 확인하세요.';
 }
 async function importInk(file){
   if(!file)return;
   try{
-    if(file.size>5000000)throw Error('5MB 이하의 필기 파일만 불러올 수 있어요.');
+    if(file.size>12000000)throw Error('12MB 이하의 필기 파일만 불러올 수 있어요.');
     const data=JSON.parse(await file.text());
     if(data?.format!==INK_FORMAT)throw Error('한글잇 필기 백업을 선택하세요.');
     const fresh=checkedInk(data.records),exists=new Set(personal.map(inkKey));
     const add=fresh.filter(r=>!exists.has(inkKey(r)));
     if(!add.length){alert('새로 추가할 기록이 없습니다.');return;}
     if(!confirm('현재 필기에 기록 '+add.length+'개를 추가할까요? 같은 필기는 건너뜁니다.'))return;
-    if(profileSave([...personal,...add]))recordPanel();
+    if(profileSave([...personal,...add])){initialPick=true;recordPanel();}
   }catch(e){alert(e instanceof SyntaxError?'JSON 파일 형식이 맞지 않습니다.':e.message);}
 }
-function recordPanel(){
+function recordPanel(view='manage'){
   if(pointer)return;
   const n=countLabels();
+  const storeMsg=temporary?'임시 보관 · 창을 닫으면 사라져요':'이 브라우저에 저장 · '+personal.length+' / '+INK_LIMIT+'개';
   openBox('내 글씨 학습',
     '<div class="labCounters"><div>학습용<strong>'+n.train+'개</strong></div><div>평가 전용<strong>'+n.test+'개</strong></div></div>'+
-    '<div id="coach"><h3>한 단어로 시작하기</h3><p class="labHint">처음 세 번은 학습하고, 새로 쓴 두 번으로 비교해요. 단어는 바꿀 수 있어요.</p>'+
-    '<div class="coachRow"><input id="coachWord" aria-label="연습할 단어" maxlength="8" value="기립" autocomplete="off"><button id="beginCoach" class="primary">5회 연습 시작</button></div></div>'+
+    '<div id="storeLocation" class="'+(temporary?'storeAlert':'')+'">'+storeMsg+'</div>'+
+    '<div id="labNav" role="group" aria-label="학습실 메뉴"><button id="openCoach" aria-controls="coach">연습 시작</button><button id="openManage" aria-controls="manage">기록 · 백업</button></div>'+
     '<div id="labError" role="alert"></div>'+
+    '<section id="coach">'+
+      '<div class="focusHeader"><h3>랜덤 연습</h3><select id="coachMode" aria-label="추천 기준"><option value="smart">어려운 단어 우선</option><option value="mix">골고루 무작위</option></select></div>'+
+      '<div class="wordPick"><div class="pickText" aria-live="polite"><small id="panelReason"></small><strong id="panelWord"></strong></div>'+
+        '<button class="changePick" aria-label="다른 단어 추천" id="shufflePanel">'+icon('shuffle')+'</button>'+
+        '<button class="primary" id="beginRandom">연속 연습</button></div>'+
+      '<p class="labHint"><span id="reviewCount"></span> 정답을 확인해 저장하면 다음 단어가 나와요.</p>'+
+      '<div class="focusHeader"><h3><label for="coachWord">직접 입력</label></h3><button id="copyPrompt">추천 단어 사용</button></div>'+
+      '<div class="coachRow"><input id="coachWord" aria-label="연습할 단어" placeholder="예) 기립" maxlength="8" autocomplete="off" spellcheck="false"><button id="beginCoach" class="primary">5회 연습 시작</button></div>'+
+      '<p class="labHint">같은 단어를 세 번 학습한 뒤, 새로 쓴 두 번으로 개인화 전후를 비교해요.</p>'+
+    '</section>'+
+    '<div id="manage">'+
+    '<section class="labBackup"><h3>필기 백업</h3>'+
+      '<p class="labPrivacy">'+(temporary?'닫거나 새로고침하기 전에 내보내세요. ':'브라우저나 파일 경로를 바꾸기 전에 내보내세요. ')+
+      'GitHub와 다른 기기로 자동 전송되지 않습니다. 백업에는 정답과 필기 좌표가 포함돼요.</p>'+
+      '<div class="backup"><button id="exportInk">내보내기</button><button id="importInk">불러오기</button><button id="wipeInk">전체 삭제</button></div>'+
+      '<div id="backupHint" role="status"></div><input type="file" id="importFile" accept=".json,application/json" hidden></section>'+
     '<label class="pref switchLabel">개인 학습 적용<input id="adaptToggle" type="checkbox" role="switch"><span class="toggle"></span></label>'+
     '<button id="compareNow" class="primary wide">기본 모델과 비교</button><div id="comparison" aria-live="polite"></div>'+
-    '<div id="entries"></div><p class="labPrivacy">직접 등록한 단어와 획 좌표만 이 브라우저에 남습니다. 내보낸 JSON에는 필기 원본에 가까운 좌표가 담깁니다. 사이트 데이터 삭제 전에 백업하세요.</p>'+
-    '<div class="backup"><button id="exportInk">내보내기</button><button id="importInk">불러오기</button><button id="wipeInk">전체 삭제</button></div>'+
-    '<input type="file" id="importFile" accept=".json,application/json" hidden>');
-  $('coach').hidden=!!practice;
-  $('beginCoach').onclick=()=>{
-    const word=$('coachWord').value.trim().normalize('NFC');
-    if(!/^[가-힣]{1,8}$/.test(word)||!dictMap.has(word)){
-      $('labError').textContent='사전에 있는 단어를 고르거나 직접 수정에서 먼저 추가하세요.';return;
-    }
-    if(hasHandwriting()&&!confirm('현재 필기판을 비우고 연습을 시작할까요?'))return;
-    practice={word,step:0};modal.close();resetBoard();
-    if($('sheet').getBoundingClientRect().top<0)$('sheet').scrollIntoView({block:'start'});
+    '<div id="entries"></div></div>');
+  function switchPanel(learn){
+    $('coach').hidden=!learn;$('manage').hidden=learn;
+    $('openCoach').setAttribute('aria-pressed',String(learn));
+    $('openManage').setAttribute('aria-pressed',String(!learn));
+    if(!profileFault&&personal.length<INK_LIMIT)$('labError').textContent='';
+  }
+  $('labNav').hidden=!!practice;
+  $('openCoach').onclick=()=>switchPanel(true);
+  $('openManage').onclick=()=>switchPanel(false);
+  switchPanel(view==='learn'&&!practice&&!profileFault&&personal.length<INK_LIMIT);
+  $('coachMode').value=coachMode;
+  $('coachMode').onchange=e=>{
+    coachMode=e.target.value;setPref('coachMode',coachMode);anotherWord();
   };
+  $('shufflePanel').onclick=()=>anotherWord();
+  $('beginRandom').onclick=()=>beginPractice(suggestion.word,true);
+  $('copyPrompt').onclick=()=>{$('coachWord').value=suggestion.word;$('labError').textContent='';};
+  $('beginCoach').onclick=()=>beginPractice($('coachWord').value.trim().normalize('NFC'),false);
+  $('coachWord').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)$('beginCoach').click();};
+  showPick();
+  if(personal.length>=INK_LIMIT)$('labError').textContent='저장 한도에 도달했어요. 내보내기로 백업한 뒤 필요 없는 필기를 정리하세요.';
   if(profileFault)$('labError').textContent='이전 기록 형식을 읽지 못했습니다. 백업한 뒤 초기화해 주세요.';
   $('adaptToggle').checked=useLearned;
   $('adaptToggle').onchange=()=>{
@@ -104567,8 +104870,16 @@ function recordPanel(){
   };
 }
 $('teach').onclick=captureWord;
-$('records').onclick=recordPanel;
-$('stopPractice').onclick=()=>{practice=null;labStatus();};
+$('records').onclick=()=>recordPanel();
+$('stopPractice').onclick=()=>{
+  if(pointer)return;
+  const word=practice?.word;
+  practice=null;anotherWord(word);labStatus();
+};
+$('skipWord').onclick=()=>advancePractice(true);
+$('randomStart').onclick=()=>beginPractice(suggestion.word,true);
+$('reshuffle').onclick=()=>anotherWord();
+showPick();
 
 enableOffline();
 

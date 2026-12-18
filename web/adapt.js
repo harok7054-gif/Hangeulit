@@ -130,16 +130,37 @@ function pairedTrial(baseline,custom,row){
   const b=custom(row.paths).items.slice(0,4).map(v=>v.w);
   return {label:row.label,base:a[0]||'—',personal:b[0]||'—',base4:a.includes(row.label),personal4:b.includes(row.label)};
 }
+// Inspect recent *training* handwriting with the unchanged model, before
+// looking at each label. Reuse predictions until those samples are removed.
+function reviewTraining(baseline){
+  let cache=new Map();
+  return rows=>{
+    const next=new Map(),signals=[];
+    for(const row of rows.filter(r=>r.role==='train').slice(-32)){
+      const key=JSON.stringify(row.paths);
+      const result=cache.get(key)||baseline(row.paths);
+      next.set(key,result);
+      const [first,second]=result.items;
+      const issue=first?.w!==row.label?'miss':
+        second&&first.score-second.score<=5?'close':
+        result.weak?'weak':'';
+      signals.push({word:row.label,issue});
+    }
+    cache=next;
+    return signals;
+  };
+}
 // One recognition service for both the worker and non-worker fallback.
 // Validation words are never sent to the gradient routine.
 function inkSession(weights,wasm,lex){
   const baseNet=loadBlend(weights,wasm),dict=buildDict(lex),before=engine(baseNet,dict);
+  const review=reviewTraining(before);
   let after=before;
   return packet=>{
     if(packet.train){
       const trained=personalize(baseNet,packet.train.filter(q=>q.role==='train'));
       after=trained===baseNet?before:engine(trained,dict);
-      return {ready:true,round:packet.round};
+      return {ready:true,round:packet.round,signals:review(packet.train)};
     }
     if(packet.compare){
       return {comparison:packet.compare.filter(q=>q.role==='test').map(row=>pairedTrial(before,after,row)),serial:packet.serial};

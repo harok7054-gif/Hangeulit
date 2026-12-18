@@ -23,7 +23,7 @@
 @@ICONS@@
 <header class="mast">
   <div class="wrap nav">
-    <div class="identity">@@MARK@@<span>한글잇</span><small class="labTag">학습실</small></div>
+    <div class="identity">@@MARK@@<span>한글잇</span><small class="labTag">학습실 2.2</small></div>
     <span class="vr"></span>
     <div class="langs" aria-label="한국어에서 영어로 번역">
       <svg class="flag" aria-hidden="true" viewBox="0 0 36 24">
@@ -55,11 +55,14 @@
       <button id="expand" class="sq" aria-pressed="false" aria-label="입력판 확대" title="입력판 확대">@expand@</button>
       <label class="switchLabel">자동 인식<input id="auto" type="checkbox" role="switch" checked><span class="toggle"></span></label>
     </div>
+    <div id="practice" hidden>
+      <div class="practiceTarget" aria-live="polite"><small id="roundHint"></small><strong id="goalWord"></strong></div>
+      <button id="skipWord">@shuffle@건너뛰기</button><button id="stopPractice" aria-label="연습 종료">종료</button>
+    </div>
     <div class="paper">
       <div class="sheet dotted" id="sheet">
         <div id="status" data-kind="sample" role="status">예시</div>
         <canvas id="canvas" aria-label="한글 손글씨 입력판. 손가락, 펜 또는 마우스로 왼쪽부터 한 줄로 쓰세요." tabindex="0"></canvas>
-        <div id="practice" hidden><span></span><button id="stopPractice">연습 종료</button></div>
         <div id="placeholder" hidden>
           <div class="emptyWrite">@write@</div>
           <strong>한글 단어를 써 보세요</strong>
@@ -84,6 +87,12 @@
     <div class="inkBar">
       <button type="button" id="teach">@write@<span>내 글씨 학습</span></button>
       <button type="button" id="records" aria-label="필기 기록 열기"><span id="recordCount">학습 0 · 평가 0</span><b aria-hidden="true">›</b></button>
+    </div>
+    <div id="volatileNote" class="storeAlert" role="status" hidden>임시 보관 중입니다. 닫기 전에 필기 기록에서 내보내세요.</div>
+    <div id="recommendation" class="wordPick">
+      <div class="pickText" aria-live="polite"><small id="pickReason"></small><strong id="pickWord"></strong></div>
+      <button id="reshuffle" class="changePick" aria-label="다른 단어 추천" title="다른 단어 추천">@shuffle@</button>
+      <button id="randomStart" class="primary">연속 연습</button>
     </div>
     <div class="samples"><span>예시 단어</span><div id="examples"></div></div>
   </section>

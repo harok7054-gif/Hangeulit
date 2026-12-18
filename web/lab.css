@@ -5,12 +5,6 @@
 #teach:disabled{opacity:.56}
 #records{color:#506585;padding-inline:10px;gap:9px;font-size:.91rem;font-weight:540}
 #records b{line-height:1;font-size:1.4rem;color:#7790b2}
-#practice{position:absolute;top:12px;left:14px;right:14px;z-index:2;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:6px;font-size:.94rem;color:#1555bc}
-#practice span{font-weight:640;overflow-wrap:anywhere}
-#practice button{pointer-events:auto;color:#657693;font-size:.84rem;padding:0 12px;border:1px solid #e1e8f2}
-#practice button,#practice span{background:rgba(246,249,255,.94);padding:10px;border-radius:10px}
-.sheet:has(#practice:not([hidden])) #status{display:none}
-#practice:has(~ #placeholder[hidden]){opacity:.76}
 .labCounters,.backup,.saveChoices,.coachRow,.cutLine,.inkRecord{display:flex;align-items:center;gap:10px}
 .labCounters>div{border-radius:16px;background:#f0f5fe;padding:14px 17px;flex:1;color:#4e6792;font-size:.86rem;font-weight:560}
 .labCounters>div+div{background:#eaf8f3;color:#376e61}
@@ -49,3 +43,59 @@
 @media(max-width:860px){.inkBar{margin:6px 0 0}.inkBar button{min-height:44px}.outputSide{margin-top:4px}.labTag{font-size:.77rem;padding:5px 7px}.langs,.identity+.vr{display:none}}
 @media(max-width:480px){body:not(.widePad) .paper{height:clamp(201px,calc(100svh - 529px - var(--safe-t) - var(--safe-b)),334px)}#teach{padding-inline:11px}.piece svg{height:69px}.labCounters>div{padding:13px}.backup{gap:5px}.backup button{font-size:.86rem}.inkBar{gap:0}#records{padding:0 6px}.cutLine button{font-size:.8rem}}
 @media(max-width:350px){#records,#teach{font-size:.81rem}.saveChoices button{font-size:.81rem}.coachRow button{font-size:.86rem;padding-inline:13px}.labTag{font-size:.74rem}.navActions{gap:0}.cutLine span{width:100%}.cutLine button{flex:1}}
+/* Keep the prompt outside the drawing surface so pen strokes can start near an edge. */
+#practice,.wordPick,.focusHeader{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#practice,.wordPick{order:1;padding:10px 12px 10px 16px;border-radius:17px;border:1px solid #dce7f7;background:linear-gradient(105deg,#ebf3ff,#f8fbff)}
+#practice{margin:0 0 10px;scroll-margin-top:8px;background:#e7f1ff}
+.wordPick{margin:10px 0 0}
+.pickText,.practiceTarget{flex:1;min-width:0;line-height:1.2}
+.pickText small,.practiceTarget small{display:block;color:#4a678d;font-weight:530;font-size:.79rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pickText strong,.practiceTarget strong{display:block;color:#132f59;letter-spacing:-.03em;font-size:1.36rem;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+#practice button,.wordPick button,.focusHeader button{min-height:44px;font-size:.91rem;font-weight:620;border-radius:12px;gap:6px}
+#practice button,.wordPick .changePick,.focusHeader button{color:#235ab7}
+#practice button,.wordPick .changePick{background:white;border:1px solid #d9e5f6;padding-inline:12px}
+#practice .i,.changePick .i{width:19px;height:19px}
+.wordPick .changePick{width:44px;padding:0}
+.wordPick .primary{padding-inline:15px}
+#practice #stopPractice{color:#475f81}
+#storeLocation{margin:10px 0 6px;font-size:.89rem;color:#53698a;font-weight:530}
+.storeAlert,#storeLocation.storeAlert,#modalBody .storeAlert{order:1;background:#fff1d9;border-radius:9px;color:#884407;font-size:.88rem;line-height:1.45;padding:9px 12px;margin:8px 0}
+#coach{margin:12px 0 4px}
+#coach .wordPick{margin:7px 0}
+#coach select{min-height:44px;font-size:.94rem;padding-block:6px}
+#coach h3,.labBackup h3{font-size:1.035rem;line-height:1.35}
+#coach .labHint{margin:8px 0 4px;font-size:.86rem}
+.labBackup{margin:18px 0 10px}
+#modalBody .labBackup .labPrivacy{margin:6px 0 10px}
+#modalBody #compareNow{margin-top:12px}
+#teach:not(:disabled){min-height:44px}
+@media (max-width:860px){
+  .wordPick{margin:6px 0 5px}
+  #practice{margin:0 0 7px}
+  #practice,.wordPick{padding:8px 9px 8px 13px;gap:6px;border-radius:14px}
+  .pickText strong,.practiceTarget strong{font-size:1.22rem;margin-top:2px}
+}
+@media (max-width:480px),(max-height:510px) and (orientation:landscape){
+  .wordPick .primary,#practice button{padding-inline:10px}
+  .wordPick button,#practice button{font-size:.86rem}
+  .wordPick small,#practice small{font-size:.75rem}
+  #modalBody .wordPick{padding-inline:10px 7px}
+  .wordPick,.practiceTarget,.pickText{min-width:0}
+  #practice #skipWord .i{display:none}
+}
+@media(max-width:350px){
+  #practice,.wordPick{gap:4px;padding-inline:8px 6px}
+  #practice button,.wordPick .primary{padding-inline:8px}
+  #coach select{font-size:.88rem}
+  #practice small,.wordPick small{font-size:.72rem}
+}
+@media(min-width:861px) and (max-height:950px){
+  .paper{height:clamp(290px,calc(100svh - 352px),565px)}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .paper,.widePad .paper{height:clamp(164px,calc(100svh - 210px),300px)}
+}
+#labNav{display:flex;gap:4px;padding:4px;background:#eff3f9;border-radius:14px;margin:14px 0}
+#labNav button{flex:1;min-height:44px;font-size:.94rem;font-weight:620;color:#5b6f90}
+#labNav [aria-pressed=true]{background:white;box-shadow:0 2px 6px #1c42781a;color:#1557ca}
+#backupHint:not(:empty){font-size:.87rem;line-height:1.5;color:#2556a1;margin-top:9px;overflow-wrap:anywhere}

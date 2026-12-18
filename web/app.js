@@ -1,9 +1,10 @@
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg class="i" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';
-const lex=$('lex').textContent, dictMap=new Map(), keys=[];
+const lex=$('lex').textContent, dictMap=new Map(), keys=[],coachPool=[];
 for(const row of lex.split('\n')){
   if(!row)continue;
   let b=row.indexOf(' '),w=row.slice(1,b); dictMap.set(w,row.slice(b+1).split('|'));keys.push(w);
+  if(row[0]<='1'&&w.length>=2&&w.length<=4)coachPool.push(w);
 }
 const getPref=(name,defaultValue)=>{try{return JSON.parse(localStorage.getItem('haninkLab.'+name))??defaultValue}catch{return defaultValue}};
 const setPref=(name,value)=>{try{localStorage.setItem('haninkLab.'+name,JSON.stringify(value));return true}catch{return false}};
@@ -24,10 +25,25 @@ function setStatus(kind,txt){$('status').removeAttribute('title');$('status').hi
 function decode(text){const str=atob(text.trim()),u=new Uint8Array(str.length);for(let i=0;i<str.length;i++)u[i]=str.charCodeAt(i);return u;}
 let personal=[],useLearned=getPref('enabled',true)!==false,round=0,compareId=0,lastComparison=null;
 let profileFault=false,trainingNow=false,practice=null;
-try{ personal=checkedInk(getPref('handwriting',[])); }catch{ profileFault=true; }
+const profileKey='haninkLab.handwriting';
+let temporary=false,profileSnapshot=null;
+try{
+  profileSnapshot=localStorage.getItem(profileKey);
+  if(profileSnapshot===null){
+    localStorage.setItem('haninkLab.storageCheck','1');
+    localStorage.removeItem('haninkLab.storageCheck');
+  }
+}catch{temporary=true;}
+if(profileSnapshot!==null){
+  try{ personal=checkedInk(JSON.parse(profileSnapshot)); }catch{ profileFault=true; }
+}
 function fromReader(data){
   if(data.ready){
-    if(data.round===round){trainingNow=false;labStatus();}
+    if(data.round===round){
+      trainingNow=false;
+      updateReview(data.signals);
+      labStatus();
+    }
     return;
   }
   if(data.comparison){

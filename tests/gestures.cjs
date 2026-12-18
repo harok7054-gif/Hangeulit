@@ -29,7 +29,19 @@ function simulate(device,pointerSupport=true){
       cancelable:true,preventDefault(){prevented=true}});
     assert.ok(prevented);
   }
-  if(device==='desktop'){
+  if(device==='Android'){
+    assert.ok(!a.routeTouch());
+    h.pointerdown(ev(1));touch('start',ev(11));
+    h.pointermove(ev(1,110,95));touch('move',ev(11,110,95));
+    h.pointerup(ev(1,155,134));touch('end',ev(11,155,134),0);
+    assert.equal(a.ink().length,1);assert.equal(a.ink()[0].p.length,3);
+    a.prefs.stylusOnly=true;
+    h.pointerdown(ev(2));touch('start',ev(12));assert.equal(a.ptr(),null);
+    h.pointerdown(ev(3,23,46,'pen'));touch('start',ev(13,23,46,'stylus'));
+    h.pointermove(ev(3,80,123,'pen'));h.pointerup(ev(3,90,142,'pen'));
+    touch('end',ev(13,90,142,'stylus'),0);
+    assert.equal(a.ink().length,2);assert.equal(a.ptr(),null);
+  }else if(device==='desktop'){
     assert.ok(!a.routeTouch());
     h.pointerdown(ev(1));h.pointerdown({...ev(2),isPrimary:false});
     h.pointermove(ev(2,340,160));h.pointerup(ev(2));
@@ -73,4 +85,4 @@ function simulate(device,pointerSupport=true){
   for(const stroke of a.ink())for(const [u,v] of stroke.p)assert.ok(x+k*u>=0&&x+k*u<=540&&y+k*v>=0&&y+k*v<=200);
   console.log('PASS',device,pointerSupport?'pointer + touch':'touch only');
 }
-simulate('desktop');simulate('iPhone');simulate('MacIntel');simulate('iPhone',false);
+simulate('desktop');simulate('Android');simulate('iPhone');simulate('MacIntel');simulate('iPhone',false);
