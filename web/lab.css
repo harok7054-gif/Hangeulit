@@ -99,3 +99,35 @@
 #labNav button{flex:1;min-height:44px;font-size:.94rem;font-weight:620;color:#5b6f90}
 #labNav [aria-pressed=true]{background:white;box-shadow:0 2px 6px #1c42781a;color:#1557ca}
 #backupHint:not(:empty){font-size:.87rem;line-height:1.5;color:#2556a1;margin-top:9px;overflow-wrap:anywhere}
+#syncBadge{font-weight:610;color:#506585;margin-left:auto;gap:6px;padding:0 8px;position:relative}
+#syncBadge .i{width:19px;height:19px}
+#syncBadge i{position:absolute;right:3px;top:6px;width:9px;height:9px;border-radius:50%;border:1.5px solid #f4f7fc}
+#syncBadge[data-state=ok] i{background:#09976e}
+#syncBadge[data-state=busy] i{background:#216de9}
+#syncBadge[data-state=pending] i{background:#d58a17}
+#syncBadge[data-state=error] i{background:#dc5641}
+#syncHub,.syncSummary,.cloudTarget{display:flex;align-items:center;width:100%;background:#eff5ff;padding:14px;gap:12px;border-radius:15px;text-align:left;white-space:normal;overflow-wrap:anywhere;color:#184f9f}
+#syncHub>span{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
+#syncHub>b{font-size:1.35rem}
+#syncHub small,#syncNotice,.cloudTarget span,.cloudTarget code{color:#506785;font-size:.87rem;font-weight:520;line-height:1.45}
+#syncHub small[data-state=error],#syncNotice[data-state=error]{color:#9f3b23}
+#syncHub small[data-state=ok],#syncNotice[data-state=ok]{color:#08664e}
+.syncSummary,.cloudTarget{align-items:flex-start;flex-direction:column;gap:4px;margin-bottom:14px}
+.cloudTarget{color:#176149;background:#eaf8f3}
+.cloudSteps{margin:14px 0;padding-inline-start:20px;line-height:1.56;color:#405674;font-size:.93rem;word-break:keep-all}
+.cloudSteps li+li{margin-top:8px}
+.cloudSteps a{color:#195dd2;font-weight:660}
+.keepLink{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:580;margin-top:6px;cursor:pointer}
+.keepLink input{height:19px;width:19px;accent-color:var(--blue)}
+#disconnectGit{background:#f2f5fa;min-height:44px;color:#455775;font-weight:600}
+#modalBody #connectGit,#modalBody #pushNow{min-height:48px;margin-top:4px}
+@media(max-width:470px),(orientation:landscape) and (max-width:860px){
+  #syncBadge{width:44px;min-width:38px;padding-inline:4px;margin:0}
+  #syncBadge span{display:none}
+  #records{gap:3px;padding-inline:3px}
+  #teach{gap:5px}
+}
+@media(max-width:365px){
+  #teach{padding-inline:8px;font-size:.82rem}#records{font-size:.79rem;padding-inline:0}
+  #teach .i,#records b{display:none}
+}

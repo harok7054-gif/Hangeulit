@@ -20,7 +20,7 @@ def write(dest,cache=False):
     for file in ['WORDNET.txt','langle-en-ko.txt','MPL-2.0.txt','fflate.txt']:
         notice+='<pre>'+html.escape(text('licenses/'+file))+'</pre>'
     sources=notice+text('assets/sources.html').replace('한영 사전은','기존 한영 사전 자료는')
-    data={'ICONS':text('web/icons.svg'),'MARK':text('assets/mark.svg'),'LOGO':binary('assets/mark.svg'),'SCENE':text('assets/sky.svg'),'STYLE':text('web/style.css')+'\n'+text('web/lab.css'),'FONT':binary('assets/ui.woff2'),'WORDS':text('.cache/index.txt'),'CARDS':text('.cache/cards.b64'),'ZIP':text('assets/gunzip.js'),'ENGINE':text('web/engine.js')+'\n'+text('web/adapt.js'),'MODEL':base64.b64encode((ROOT/'ml/model.bin').read_bytes()+(ROOT/'ml/compact.bin').read_bytes()).decode(),'WASM':binary('assets/infer.wasm'),'APP':text('web/app.js').replace('/*PERSONAL_LAB*/',text('web/recommend.js')+'\n'+text('web/lab.js')).replace('@@LIVE@@',LIVE),'SAMPLES':text('web/samples.js'),'SOURCES':sources,'QR':binary('assets/mobile-link.png')}
+    data={'ICONS':text('web/icons.svg'),'MARK':text('assets/mark.svg'),'LOGO':binary('assets/mark.svg'),'SCENE':text('assets/sky.svg'),'STYLE':text('web/style.css')+'\n'+text('web/lab.css'),'FONT':binary('assets/ui.woff2'),'WORDS':text('.cache/index.txt'),'CARDS':text('.cache/cards.b64'),'ZIP':text('assets/gunzip.js'),'ENGINE':text('web/engine.js')+'\n'+text('web/adapt.js'),'MODEL':base64.b64encode((ROOT/'ml/model.bin').read_bytes()+(ROOT/'ml/compact.bin').read_bytes()).decode(),'WASM':binary('assets/infer.wasm'),'APP':text('web/app.js').replace('/*PERSONAL_LAB*/','\n'.join(text('web/'+name+'.js') for name in ['recommend','sync','sync-ui','lab'])).replace('@@LIVE@@',LIVE),'SAMPLES':text('web/samples.js'),'SOURCES':sources,'QR':binary('assets/mobile-link.png')}
     assert '<' not in data['WORDS'] and len(data['CARDS'].splitlines())==(len(data['WORDS'].splitlines())+255)//256
     tmpl=re.sub(r'(?<!@)@([a-z-]+)@(?!@)',r'<svg class="i" aria-hidden="true"><use href="#i-\1"></use></svg>',text('web/app.html'))
     tag='inklab-'+hashlib.sha256((tmpl+''.join(data.values())+text('web/sw-template.js')).encode()).hexdigest()[:14]
@@ -31,7 +31,7 @@ def write(dest,cache=False):
         assert '@@' not in doc and '<iframe' not in doc
         if offline:
             doc=doc.replace('<html lang="ko">','<html lang="ko" data-offline>').replace('<head>',"""<head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; font-src data:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; worker-src blob:;">""")
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; font-src data:; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; worker-src blob:;">""")
             raw=doc.encode('utf8')
             (dest/'Hangeulit_Offline.html').write_bytes(raw)
             (dest/'offline-shell.txt').write_bytes(raw)

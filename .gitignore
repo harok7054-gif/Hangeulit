@@ -18,3 +18,9 @@ node_modules/
 Hangeulit_MyInk*.json
 *personal-ink*.json
 local-ink/
+
+# Never commit local sync credentials or backup drafts
+.env
+.env.*
+*.token
+*MyInk*.json

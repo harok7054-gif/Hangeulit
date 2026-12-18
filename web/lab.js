@@ -70,7 +70,7 @@ function labStatus(){
   const n=countLabels(),live=hasHandwriting();
   $('teach').querySelector('span').textContent=practice?'정답 확인':live?'정답 등록':'내 글씨 학습';
   $('teach').disabled=!!pointer||!!(practice&&!live);
-  $('records').disabled=!!pointer;
+  $('records').disabled=$('syncBadge').disabled=!!pointer;
   $('recordCount').textContent=profileFault?'저장 형식 확인':trainingNow?'학습 중…':
     (n.train&&!useLearned?'꺼짐 · ':'')+'학습 '+n.train+' · 평가 '+n.test;
   $('volatileNote').hidden=!temporary;
@@ -90,7 +90,7 @@ function labStatus(){
 function resetBoard(){
   cancel();ink=[];undos=[];redos=[];example='';base={...viewSize};viewport();tool(false);paint();schedule();
 }
-function profileSave(next,refit=true,refreshResult=true){
+function profileSave(next,refit=true,refreshResult=true,fromSync=false){
   if(profileFault){alert('저장된 필기 형식을 먼저 확인하세요.');return false;}
   try{ next=checkedInk(next); }catch(e){alert(e.message);return false;}
   if(!temporary){
@@ -110,6 +110,7 @@ function profileSave(next,refit=true,refreshResult=true){
     anotherWord();
   }
   personal=next;compareId++;lastComparison=null;
+  if(!fromSync)githubInk.saved();
   if(refit){
     round++;cancel();trainingNow=next.some(r=>r.role==='train');
     sendReader(trainPacket());
@@ -141,7 +142,8 @@ function captureWord(){
     '<div class="labField"><label for="groundTruth">직접 쓴 단어</label><input id="groundTruth" autocomplete="off" maxlength="8" spellcheck="false" placeholder="한글 1~8글자"></div>'+
     '<p id="guessHint" class="labHint"></p><div id="partition"></div><div id="splitHelp" class="labHint"></div>'+
     '<div id="labError" role="alert"></div><div class="saveChoices"><button class="primary" id="saveTrain">학습에 저장</button><button id="saveTest">평가에만 저장</button></div>'+
-    (temporary?'<p class="storeAlert">이 창에서만 임시 보관합니다. 닫거나 새로고침하기 전에 내보내세요.</p>':
+    (githubInk.connected()?'<p class="labPrivacy">정답과 획 좌표를 비공개 GitHub 저장소에 동기화합니다. 평가 필기는 학습에 쓰지 않습니다.</p>':
+      temporary?'<p class="storeAlert">이 창에서만 임시 보관합니다. 닫거나 새로고침하기 전에 내보내세요.</p>':
       '<p class="labPrivacy">정답과 획 좌표를 이 브라우저에 저장합니다. 평가 필기는 학습과 추천에서 제외합니다.</p>'));
   $('guessHint').textContent=practice?'칸마다 해당 글자가 맞는지 확인하세요.':(predicted?'현재 표시된 단어는 ‘'+predicted+'’입니다. ':'')+'정답을 직접 입력하세요.';
   const input=$('groundTruth');
@@ -292,9 +294,10 @@ function recordPanel(view='manage'){
       '<p class="labHint">같은 단어를 세 번 학습한 뒤, 새로 쓴 두 번으로 개인화 전후를 비교해요.</p>'+
     '</section>'+
     '<div id="manage">'+
+    '<button id="syncHub">'+icon('sync')+'<span><strong>GitHub 동기화</strong><small id="cloudNotice"></small></span><b aria-hidden="true">›</b></button>'+
     '<section class="labBackup"><h3>필기 백업</h3>'+
       '<p class="labPrivacy">'+(temporary?'닫거나 새로고침하기 전에 내보내세요. ':'브라우저나 파일 경로를 바꾸기 전에 내보내세요. ')+
-      'GitHub와 다른 기기로 자동 전송되지 않습니다. 백업에는 정답과 필기 좌표가 포함돼요.</p>'+
+      '백업에는 정답과 필기 좌표가 포함돼요.</p>'+
       '<div class="backup"><button id="exportInk">내보내기</button><button id="importInk">불러오기</button><button id="wipeInk">전체 삭제</button></div>'+
       '<div id="backupHint" role="status"></div><input type="file" id="importFile" accept=".json,application/json" hidden></section>'+
     '<label class="pref switchLabel">개인 학습 적용<input id="adaptToggle" type="checkbox" role="switch"><span class="toggle"></span></label>'+
@@ -341,25 +344,18 @@ function recordPanel(view='manage'){
         line.className='inkRecord';
         const name=document.createElement('span');name.textContent=row.label+' · '+(row.role==='train'?'학습':'평가');
         const remove=document.createElement('button');remove.textContent='삭제';
-        remove.onclick=()=>{
-          if(!confirm('이 필기 한 건을 삭제할까요?'))return;
-          if(profileSave(personal.filter((_,j)=>index!==j),row.role==='train'))recordPanel();
-        };
+        remove.onclick=()=>githubInk.remove([row],false);
         line.append(thumb(row.paths),name,remove);list.appendChild(line);
       }
     };
     $('entries').appendChild(details);
   }
   $('exportInk').disabled=$('wipeInk').disabled=!personal.length&&!profileFault;
+  $('syncHub').onclick=githubInk.panel;githubInk.update();
   $('exportInk').onclick=exportInk;
   $('importInk').onclick=()=>$('importFile').click();
   $('importFile').onchange=e=>{importInk(e.target.files[0]);e.target.value='';};
-  $('wipeInk').onclick=()=>{
-    if(!confirm('저장한 필기와 개인 학습 결과를 모두 삭제할까요? 단어장은 남습니다.'))return;
-    const oldFault=profileFault;profileFault=false;
-    if(profileSave([])){practice=null;labStatus();recordPanel();}
-    else profileFault=oldFault;
-  };
+  $('wipeInk').onclick=()=>githubInk.remove(personal,true);
 }
 $('teach').onclick=captureWord;
 $('records').onclick=()=>recordPanel();

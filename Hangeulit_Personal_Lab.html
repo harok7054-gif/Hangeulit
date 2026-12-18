@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko" data-offline>
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; font-src data:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; worker-src blob:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; font-src data:; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; worker-src blob:;">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -651,12 +651,45 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
 #labNav button{flex:1;min-height:44px;font-size:.94rem;font-weight:620;color:#5b6f90}
 #labNav [aria-pressed=true]{background:white;box-shadow:0 2px 6px #1c42781a;color:#1557ca}
 #backupHint:not(:empty){font-size:.87rem;line-height:1.5;color:#2556a1;margin-top:9px;overflow-wrap:anywhere}
+#syncBadge{font-weight:610;color:#506585;margin-left:auto;gap:6px;padding:0 8px;position:relative}
+#syncBadge .i{width:19px;height:19px}
+#syncBadge i{position:absolute;right:3px;top:6px;width:9px;height:9px;border-radius:50%;border:1.5px solid #f4f7fc}
+#syncBadge[data-state=ok] i{background:#09976e}
+#syncBadge[data-state=busy] i{background:#216de9}
+#syncBadge[data-state=pending] i{background:#d58a17}
+#syncBadge[data-state=error] i{background:#dc5641}
+#syncHub,.syncSummary,.cloudTarget{display:flex;align-items:center;width:100%;background:#eff5ff;padding:14px;gap:12px;border-radius:15px;text-align:left;white-space:normal;overflow-wrap:anywhere;color:#184f9f}
+#syncHub>span{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
+#syncHub>b{font-size:1.35rem}
+#syncHub small,#syncNotice,.cloudTarget span,.cloudTarget code{color:#506785;font-size:.87rem;font-weight:520;line-height:1.45}
+#syncHub small[data-state=error],#syncNotice[data-state=error]{color:#9f3b23}
+#syncHub small[data-state=ok],#syncNotice[data-state=ok]{color:#08664e}
+.syncSummary,.cloudTarget{align-items:flex-start;flex-direction:column;gap:4px;margin-bottom:14px}
+.cloudTarget{color:#176149;background:#eaf8f3}
+.cloudSteps{margin:14px 0;padding-inline-start:20px;line-height:1.56;color:#405674;font-size:.93rem;word-break:keep-all}
+.cloudSteps li+li{margin-top:8px}
+.cloudSteps a{color:#195dd2;font-weight:660}
+.keepLink{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:580;margin-top:6px;cursor:pointer}
+.keepLink input{height:19px;width:19px;accent-color:var(--blue)}
+#disconnectGit{background:#f2f5fa;min-height:44px;color:#455775;font-weight:600}
+#modalBody #connectGit,#modalBody #pushNow{min-height:48px;margin-top:4px}
+@media(max-width:470px),(orientation:landscape) and (max-width:860px){
+  #syncBadge{width:44px;min-width:38px;padding-inline:4px;margin:0}
+  #syncBadge span{display:none}
+  #records{gap:3px;padding-inline:3px}
+  #teach{gap:5px}
+}
+@media(max-width:365px){
+  #teach{padding-inline:8px;font-size:.82rem}#records{font-size:.79rem;padding-inline:0}
+  #teach .i,#records b{display:none}
+}
 
 </style>
 </head>
 <body>
 <noscript><div style="padding:1.3rem;line-height:1.6">필기판을 이용하려면 스크립트를 실행할 수 있는 브라우저가 필요합니다. 아이폰의 파일 미리보기라면 기존 한글잇과 이 실험판은 별도입니다.</div></noscript>
 <svg class="icon-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4.75 9.5a7.6 7.6 0 0 1 13.5-2.15L20 10m0-5v5h-5M19.25 14.5a7.6 7.6 0 0 1-13.5 2.15L4 14m0 5v-5h5"/></symbol>
  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h2.5c5 0 7 12 12.5 12h3m-3.5-3.5L21 18l-3.5 3.5M3 18h2.5c2 0 3.4-1.9 4.5-3.6M14 9.5C15.4 7.2 16.3 6 18 6h3m-3.5-3.5L21 6l-3.5 3.5"/></symbol>
  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.7C6 3.75 6.75 3 7.7 3h8.6c.95 0 1.7.75 1.7 1.7V21l-6-3.9L6 21Z"/></symbol>
  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3.8 18.7V5a2.5 2.5 0 0 1 2.5-2.5h13.1v14H6.3a2.5 2.5 0 0 0 0 5h13.1M18 16.5v5M9 2.5V11l2.6-1.7 2.7 1.7V2.5"/></symbol>
@@ -696,7 +729,7 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
 <header class="mast">
   <div class="wrap nav">
     <div class="identity"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="brandBlue" x2=".92" y2="1"><stop stop-color="#5497ff"/><stop offset=".83" stop-color="#2664ed"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#brandBlue)"/><path d="M9 13.5q8.3-3.1 14-3.4c2.5-.2 3.5 1.3 1.55 3.1C20.4 17 9.6 26.6 12 28c2.3 1.55 11-6.3 13-6.4 1.7 0-.8 5.7 1 5.7 1.2.15 4-1.5 5.6-3.05" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="14" r="2.05" fill="#c5e6ff"/></svg>
-<span>한글잇</span><small class="labTag">학습실 2.2</small></div>
+<span>한글잇</span><small class="labTag">학습실 2.3</small></div>
     <span class="vr"></span>
     <div class="langs" aria-label="한국어에서 영어로 번역">
       <svg class="flag" aria-hidden="true" viewBox="0 0 36 24">
@@ -759,6 +792,7 @@ button#also{max-width:100%;width:auto;display:flex;min-width:0;align-items:cente
     </div>
     <div class="inkBar">
       <button type="button" id="teach"><svg class="i" aria-hidden="true"><use href="#i-write"></use></svg><span>내 글씨 학습</span></button>
+      <button type="button" id="syncBadge" aria-label="GitHub 동기화" title="GitHub 동기화"><svg class="i" aria-hidden="true"><use href="#i-sync"></use></svg><span>GitHub</span><i></i></button>
       <button type="button" id="records" aria-label="필기 기록 열기"><span id="recordCount">학습 0 · 평가 0</span><b aria-hidden="true">›</b></button>
     </div>
     <div id="volatileNote" class="storeAlert" role="status" hidden>임시 보관 중입니다. 닫기 전에 필기 기록에서 내보내세요.</div>
@@ -104213,7 +104247,7 @@ function about(){
   openBox('오프라인 사용 안내',
     '<p>마우스나 펜, 손가락으로 한글 단어를 왼쪽부터 한 줄로 써 보세요. 최대 8글자까지 인식하며, 글자 사이에 간격을 두면 더 잘 읽습니다.</p>'+
     '<p>필기가 멈추면 기기에서 소형 CNN이 글씨를 읽고 '+keys.length.toLocaleString('ko-KR')+'개 표제어의 영어 뜻을 검색합니다. 추가 학습한 모델도 합성 자료를 사용해 흘려 쓴 글씨나 이어 쓴 획은 잘못 읽을 수 있습니다. 일부 뜻은 자동으로 정리되어 문맥과 다를 수 있습니다.</p>'+
-    '<p class="note">필기와 정답은 명시적으로 저장한 경우에만 이 브라우저에 남습니다. 학습과 평가는 기기에서 처리합니다. 내보낸 JSON에는 손글씨 좌표가 포함됩니다.</p>'+
+    '<p class="note">인식과 학습은 기기에서 처리합니다. 직접 등록한 필기만 보관하며, GitHub 연결을 켜면 학습·평가 기록과 삭제 정보가 비공개 저장소에 동기화됩니다.</p>'+
     '<p>실험판은 2.0과 별도입니다. 아이폰은 실험판을 제공하는 주소를 Safari에서 열어 주세요. 파일 미리보기에서는 필기가 작동하지 않을 수 있어요. 손가락으로 쓰실 때 펜 전용 모드는 꺼 두세요. 입력이 끊길 때는 설정에서 손가락 입력 방식을 바꿔 보세요. 아이폰의 자동 모드는 터치 방식을 우선 사용합니다.</p>'+
     '<p class="availability" id="cacheStatus"></p>'+
     (localDocument?'':'<p>아래 파일에는 사용자가 저장한 학습 기록이 포함되지 않습니다. PC에서 브라우저로 열어 주세요.</p><button id="download" class="primary wide">'+icon('save')+'오프라인 파일 저장</button>')+
@@ -104320,7 +104354,7 @@ $('copyTerms').onclick=()=>copyText(current+'\n'+currentRows.map(([,p,c,a,b])=>[
 // User-added words stay in this browser and use the same CNN dictionary decoder.
 function localWordsPanel(){
   const local=Object.keys(myWords);
-  openBox('내 단어 관리','<p class="note">추가한 단어는 이 브라우저에서만 사용합니다. 원본 필기와 단어를 서버에 보내지 않습니다.</p><div id="localList"></div><button id="newWord" class="primary wide">단어 추가</button>');
+  openBox('내 단어 관리','<p class="note">추가한 단어는 이 브라우저에서만 사용합니다. GitHub 필기 백업에 직접 추가한 영어 뜻은 포함되지 않습니다.</p><div id="localList"></div><button id="newWord" class="primary wide">단어 추가</button>');
   const out=$('localList');
   if(!local.length)out.innerHTML='<p class="blank">아직 추가한 단어가 없어요.</p>';
   for(const w of local){
@@ -104409,7 +104443,7 @@ function enableOffline(){
   function reportReady(){
     navigator.serviceWorker.ready.then(async registration=>{
       const check=await caches.match(new URL('./Hangeulit_Offline.html',location.href).href);
-      if(check?.headers.get('X-Hangeulit')==='inklab-39699a5393bbe4'&&registration.active){
+      if(check?.headers.get('X-Hangeulit')==='inklab-70b08489f80d78'&&registration.active){
         clearTimeout(timer);showCacheState('ready');
       }
     }).catch(()=>showCacheState('open'));
@@ -104506,6 +104540,429 @@ function wordCoach(pool,hasWord,rng=Math.random){
   return {draw,refresh,summary:()=>({all:all.length,hard:hard.length,clusters:clusters.length,contrasts:contrasts.length,reviews:reviews.length})};
 }
 
+// The account is selected by the user's token. No login, URL, credentials or
+// branch are read from imported handwriting or from the page's query string.
+const INK_REMOTE_NAME='Hangeulit-MyInk';
+const INK_REMOTE_PATH='Hangeulit_MyInk.json';
+const MAX_INK_BYTES=12000000;
+const SYNC_ID=/^[0-9a-f]{64}$/;
+class SyncFault extends Error {
+  constructor(message,code=0){super(message);this.code=code;}
+}
+function syncDemand(condition,message){
+  if(!condition)throw new SyncFault(message);
+}
+async function inkDigest(row){
+  const raw=new TextEncoder().encode(inkKey(row));
+  const digest=await crypto.subtle.digest('SHA-256',raw);
+  return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
+}
+function encodeBackup(value){
+  const bytes=new TextEncoder().encode(JSON.stringify(value)+'\n');
+  syncDemand(bytes.length<=MAX_INK_BYTES,'백업 파일이 너무 큽니다. 먼저 로컬로 내보내세요.');
+  const blocks=[];
+  for(let i=0;i<bytes.length;i+=16384)blocks.push(String.fromCharCode(...bytes.subarray(i,i+16384)));
+  return btoa(blocks.join(''));
+}
+function decodeBackup(base64){
+  try{
+    if(typeof base64!=='string'||!base64.length||base64.length>MAX_INK_BYTES*1.5)throw Error();
+    const str=atob(base64);
+    if(str.length>MAX_INK_BYTES)throw Error();
+    const bytes=new Uint8Array(str.length);
+    for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
+    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  }catch{throw new SyncFault('GitHub 필기 파일을 읽을 수 없어요. 원본을 확인하세요.');}
+}
+function syncDoc(data){
+  syncDemand(data&&data.format===INK_FORMAT&&Array.isArray(data.records)&&
+    Object.keys(data).every(k=>['format','records','removed'].includes(k)),
+    'GitHub 필기 형식이 달라 동기화를 멈췄어요. 파일을 확인하세요.');
+  const removed=data.removed===undefined?[]:data.removed;
+  syncDemand(Array.isArray(removed)&&removed.length<=20000&&removed.every(id=>typeof id==='string'&&SYNC_ID.test(id)),
+    '삭제 기록을 확인하세요. 원본을 유지했습니다.');
+  try{return {format:INK_FORMAT,records:checkedInk(data.records),removed};}
+  catch{throw new SyncFault('GitHub의 필기 형식이나 개수를 확인하세요. 원본을 유지했습니다.');}
+}
+// Stable order is significant. Appending only missing local rows avoids commits
+// on every check and keeps the same training order on all clients.
+async function mergeBackup(remote,local,deleted=[]){
+  const cloud=syncDoc(remote),rows=checkedInk(local);
+  const removed=new Set([...cloud.removed,...deleted]);
+  syncDemand(removed.size<=20000&&[...removed].every(k=>typeof k==='string'&&SYNC_ID.test(k)),'삭제 기록을 확인하세요.');
+  const all=cloud.records.concat(rows),ids=await Promise.all(all.map(inkDigest)),keep=new Map();
+  for(const [i,row] of all.entries()){
+    const id=ids[i];
+    if(removed.has(id))continue;
+    const old=keep.get(id);
+    if(old){
+      syncDemand(old.role===row.role&&old.label===row.label&&String(old.cuts)===String(row.cuts),
+        '같은 필기의 정답·경계 또는 학습/평가 구분이 달라요. 연결을 해제한 뒤 로컬 중복 기록을 확인하세요.');
+    }else keep.set(id,row);
+  }
+  syncDemand(keep.size<=INK_LIMIT,'합치면 '+INK_LIMIT+'건을 넘어요. 양쪽 원본을 유지했습니다. 내보내기로 백업하고 기록을 정리하세요.');
+  const value={format:INK_FORMAT,records:[...keep.values()],removed:[...removed]};
+  return {value,upload:JSON.stringify(value)!==JSON.stringify(cloud),
+    apply:JSON.stringify(value.records)!==JSON.stringify(rows)};
+}
+function gitInkClient(token,transport=globalThis.fetch.bind(globalThis)){
+  let controller=null,closed=false,owner='',uid=0,repoId=0,previous=null;
+  const base=()=>'/repos/'+owner+'/'+INK_REMOTE_NAME;
+  const file=()=>base()+'/contents/'+INK_REMOTE_PATH;
+  const errors={
+    401:'토큰이 만료되었거나 유효하지 않아요. 연결을 해제한 뒤 새 토큰으로 연결하세요.',
+    403:'Contents 읽기·쓰기 권한 또는 GitHub 요청 한도를 확인하세요.',
+    404:'비공개 Hangeulit-MyInk 저장소와 토큰의 저장소 선택을 확인하세요.',
+    409:'다른 기기가 먼저 저장했어요. 다시 동기화해 주세요.',
+    422:'브랜치나 파일 버전이 달라졌어요. 다시 동기화해 주세요.',
+    429:'GitHub 요청 한도에 도달했어요. 잠시 후 다시 시도하세요.'
+  };
+  async function request(path,body,conditional=false){
+    syncDemand(!closed,'연결이 해제되었습니다.');
+    const abort=new AbortController();controller=abort;
+    const timer=setTimeout(()=>abort.abort(),25000);
+    try{
+      const accept=path.includes('/contents/')&&!body?'application/vnd.github.object+json':'application/vnd.github+json';
+      const headers={Accept:accept,Authorization:'Bearer '+token};
+      if(body)headers['Content-Type']='application/json';
+      if(conditional&&previous?.etag)headers['If-None-Match']=previous.etag;
+      const response=await transport('https://api.github.com'+path,{
+        method:body?'PUT':'GET',headers,body:body?JSON.stringify(body):undefined,
+        signal:abort.signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'
+      });
+      if(conditional&&response.status===304&&previous?.etag)return {unchanged:true};
+      if(response.status===404&&path.includes('/contents/'))throw new SyncFault(
+        'main의 '+INK_REMOTE_PATH+' 파일과 Contents 권한을 확인하세요. 기존 백업이 있다면 복원해 주세요.',404);
+      if(!response.ok)throw new SyncFault(errors[response.status]||'GitHub 요청을 완료하지 못했어요.',response.status);
+      if(conditional)return {data:await response.json(),etag:response.headers?.get('etag')};
+      return await response.json();
+    }catch(error){
+      if(error instanceof SyncFault)throw error;
+      throw new SyncFault('네트워크를 확인하세요. 기기의 필기는 유지됩니다.',-1);
+    }finally{clearTimeout(timer);if(controller===abort)controller=null;}
+  }
+  async function verify(){
+    const repo=await request(base());
+    syncDemand(repo.private===true&&repo.visibility==='private'&&!repo.fork&&!repo.archived&&
+      repo.owner?.id===uid&&repo.owner?.type==='User'&&repo.full_name===owner+'/'+INK_REMOTE_NAME&&
+      Number.isSafeInteger(repo.id)&&repo.id>0&&(!repoId||repo.id===repoId),
+      '본인 소유의 동일한 비공개 저장소인지 확인하지 못했어요. 전송을 중단했습니다.');
+    syncDemand(repo.default_branch==='main','필기 저장소의 기본 브랜치를 main으로 설정해 주세요.');
+    repoId=repo.id;
+  }
+  async function identify(pin){
+    const user=await request('/user');
+    syncDemand(typeof user.login==='string'&&/^[a-z\d-]{1,39}$/i.test(user.login)&&
+      Number.isSafeInteger(user.id)&&user.id>0,'GitHub 계정을 확인할 수 없어요.');
+    owner=user.login;uid=user.id;
+    if(pin){
+      syncDemand(pin.uid===uid&&pin.owner===owner&&Number.isSafeInteger(pin.repoId)&&pin.repoId>0,
+        '연결한 계정 정보가 달라졌습니다. 다시 연결해 주세요.');
+      repoId=pin.repoId;
+    }
+    await verify();
+    return {owner,uid,repoId};
+  }
+  async function read(){
+    syncDemand(!!repoId,'GitHub 계정을 먼저 연결하세요.');
+    await verify();
+    const response=await request(file()+'?ref=main',null,true);
+    if(response.unchanged)return previous.doc;
+    const data=response.data;
+    syncDemand(data.type==='file'&&data.path===INK_REMOTE_PATH&&/^[a-f0-9]{40}$/.test(data.sha)&&
+      Number.isSafeInteger(data.size)&&data.size<=MAX_INK_BYTES,'백업 파일 크기 또는 경로를 확인하세요.');
+    // For a large Contents response GitHub can omit the inline base64.
+    const source=data.encoding==='base64'&&data.content?data:await request(base()+'/git/blobs/'+data.sha);
+    syncDemand(source.sha===data.sha&&source.encoding==='base64','GitHub의 파일 버전을 확인하세요.');
+    const doc={sha:data.sha,value:decodeBackup(source.content)};
+    previous={etag:response.etag,doc};
+    return doc;
+  }
+  async function write(sha,doc){
+    syncDemand(!!repoId&&/^[a-f0-9]{40}$/.test(sha),'필기 파일 버전을 먼저 읽어 주세요.');
+    const content=encodeBackup(syncDoc(doc));
+    await verify();
+    previous=null;
+    const data=await request(file(),{message:'Sync handwriting',branch:'main',sha,content});
+    syncDemand(data.content?.path===INK_REMOTE_PATH&&/^[a-f0-9]{40}$/.test(data.content.sha),
+      '저장 결과를 다시 확인해 주세요.');
+  }
+  return {identify,read,write,close(){closed=true;controller?.abort();token='';previous=null;}};
+}
+// A revision change between the initial GET and PUT requires a fresh merge.
+// Never replace a file unconditionally, including after a network failure.
+async function exchangeInk(client,local,deletes,stillCurrent,pause=()=>new Promise(f=>setTimeout(f,1400))){
+  for(let attempt=0;attempt<3;attempt++){
+    if(!stillCurrent())return null;
+    const doc=await client.read();
+    const merged=await mergeBackup(doc.value,local,deletes);
+    if(!stillCurrent())return null;
+    if(merged.upload){
+      try{await client.write(doc.sha,merged.value);}
+      catch(err){
+        if((err.code===409||err.code===422)&&attempt<2){await pause();continue;}
+        throw err;
+      }
+    }
+    return stillCurrent()?merged.value.records:null;
+  }
+}
+
+// Credentials are session-only unless the owner explicitly chooses this device.
+// The optional IndexedDB key is non-exportable. Same-origin scripts still have
+// access to this browser profile; never enable remembering on shared devices.
+const githubInk=(()=>{
+  let link=null,busy=false,connecting=false,paused=false,timer,dirty=false,last=0;
+  let serial=0,notice='이 브라우저에서만 사용 중',status='off',busyDelete=false;
+  const vaultName='haninkLab.sync.v1';
+  const canConnect=()=>window.isSecureContext&&!!globalThis.crypto?.subtle&&
+    (['file:','https:'].includes(location.protocol)||['localhost','127.0.0.1','[::1]'].includes(location.hostname));
+  const remembered=()=>getPref('rememberInkSync',false)===true;
+  function vault(action,secret){
+    return new Promise((resolve,reject)=>{
+      const opening=indexedDB.open(vaultName,1);
+      opening.onupgradeneeded=()=>opening.result.createObjectStore('device');
+      opening.onerror=opening.onblocked=()=>reject(Error());
+      opening.onsuccess=()=>{
+        const db=opening.result;
+        try{
+          const tx=db.transaction('device',action==='read'?'readonly':'readwrite');
+          const entries=tx.objectStore('device');
+          const r=action==='read'?entries.get('account'):action==='write'?entries.put(secret,'account'):entries.clear();
+          tx.oncomplete=()=>{db.close();resolve(r.result);};
+          tx.onabort=tx.onerror=()=>{db.close();reject(Error());};
+        }catch{db.close();reject(Error());}
+      };
+    });
+  }
+  async function remember(token,pin){
+    const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const data=new TextEncoder().encode(JSON.stringify({token,pin}));
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data);
+    await vault('write',{key,iv,cipher});
+    if(!setPref('rememberInkSync',true)){
+      await vault('clear');throw Error();
+    }
+  }
+  function update(){
+    const dot=$('syncBadge');
+    dot.dataset.state=status;dot.title='GitHub · '+notice;
+    dot.setAttribute('aria-label','GitHub 동기화 · '+notice);
+    for(const el of [$('cloudNotice'),$('syncNotice')])if(el){
+      el.textContent=notice;
+      el.dataset.state=status;
+    }
+    if($('syncCount'))$('syncCount').textContent='이 브라우저의 필기 '+personal.length+'건';
+    if($('pushNow'))$('pushNow').disabled=busy||connecting;
+    if($('connectGit'))$('connectGit').disabled=connecting||!canConnect()||profileFault;
+  }
+  function say(kind,message){status=kind;notice=message;update();}
+  function friendly(error){
+    return error instanceof SyncFault?error.message:'연결을 마치지 못했어요. 브라우저와 네트워크를 확인하세요.';
+  }
+  function queue(delay=2200){
+    if(!link||paused)return;
+    clearTimeout(timer);timer=setTimeout(run,delay);
+  }
+  function saved(){
+    if(!link)return;
+    dirty=true;
+    if(!paused){say('pending','기기에 저장됨 · 동기화 대기');queue();}
+  }
+  function currentStorage(){
+    return !profileFault&&(temporary||localStorage.getItem(profileKey)===profileSnapshot);
+  }
+  async function run(){
+    if(!link||paused||busy||busyDelete)return;
+    clearTimeout(timer);
+    if(navigator.onLine===false){say('pending','오프라인 · 연결되면 자동 재시도');return;}
+    if(pointer||modal.open&&$('groundTruth')){queue(3000);return;}
+    const active=link,rows=personal,pending=active.deleted;
+    busy=true;dirty=false;
+    say('busy','비공개 저장소와 동기화 중…');
+    try{
+      syncDemand(currentStorage(),'저장된 필기가 다른 창에서 바뀌었습니다. 다시 열어 주세요.');
+      if(!active.verified){
+        const pin=await active.client.identify(active.pin);
+        if(link!==active)return;
+        active.pin=pin;active.verified=true;
+      }
+      const current=()=>link===active&&personal===rows&&active.deleted===pending&&currentStorage();
+      const merged=await exchangeInk(active.client,rows,pending,current);
+      if(link!==active)return;
+      if(!merged||!current()||busyDelete||pointer||modal.open&&$('groundTruth')){
+        dirty=true;return;
+      }
+      if(JSON.stringify(merged)!==JSON.stringify(rows)){
+        const trained=items=>JSON.stringify(items.filter(item=>item.role==='train'));
+        const changed=trained(merged)!==trained(rows);
+        if(!profileSave(merged,changed,true,true))throw new SyncFault('기기 저장을 완료하지 못했습니다. 공간을 확인하세요.');
+        if(modal.open&&$('manage')&&!$('manage').hidden)recordPanel();
+      }
+      if(pending.length){
+        active.deleted=[];
+        if(!temporary)setPref(active.queue,[]);
+      }
+      active.failures=0;last=Date.now();
+      say('ok',new Date(last).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' · '+merged.length+'건 동기화 완료');
+    }catch(err){
+      if(link===active){
+        paused=!(err instanceof SyncFault&&([-1,409,422].includes(err.code)||err.code>=500));
+        if(!paused)active.failures++;
+        say('error',friendly(err));
+      }
+    }finally{
+      if(link===active){
+        busy=false;update();
+        if(!paused&&active.failures)queue(Math.min(300000,15000*2**Math.min(5,active.failures-1)));
+        else if(dirty&&!paused)queue();
+      }
+    }
+  }
+  function activate(client,pin,verified,persistent){
+    const queueKey='syncRemoved.'+pin.repoId;
+    const deleted=getPref(queueKey,[]);
+    syncDemand(Array.isArray(deleted)&&deleted.length<=20000&&deleted.every(v=>typeof v==='string'&&SYNC_ID.test(v)),
+      '이 기기의 삭제 대기 목록을 확인하세요.');
+    link={client,pin,verified,persistent,queue:queueKey,deleted,failures:0};
+    last=0;paused=false;dirty=true;
+    say('pending','동기화 대기 중');queue(10);
+  }
+  async function connect(){
+    if(connecting||link||!canConnect()||profileFault)return;
+    const input=$('inkSecret'),persist=$('keepLink').checked;
+    const token=input.value.trim();input.value='';
+    if(!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token)){
+      say('error','이 저장소에만 권한이 있는 Fine-grained 토큰을 입력하세요.');return;
+    }
+    const id=++serial;
+    const client=gitInkClient(token);
+    connecting=true;say('busy','계정과 비공개 설정 확인 중…');
+    try{
+      const pin=await client.identify();
+      if(id!==serial||!modal.open||input!==$('inkSecret')){client.close();say('off','연결을 취소했습니다.');return;}
+      if(!confirm(pin.owner+'/'+INK_REMOTE_NAME+' 비공개 저장소에 이 기기의 학습·평가 필기 '+personal.length+'건을 합치고 이후 변경을 자동으로 동기화할까요? Git 이력에 이전 내용이 남습니다.')){
+        client.close();say('off','연결을 취소했습니다.');return;
+      }
+      let persisted=false;
+      if(persist){
+        try{await remember(token,pin);persisted=true;}
+        catch{alert('브라우저가 연결 정보 보관을 허용하지 않았어요. 이 창에서만 연결합니다.');}
+      }
+      activate(client,pin,true,persisted);
+      if(modal.open&&$('inkSecret'))panel();
+    }catch(err){client.close();say('error',friendly(err));}
+    finally{connecting=false;update();}
+  }
+  async function restore(){
+    update();
+    if(!remembered())return;
+    if(!canConnect()){say('error','기기의 HTML 원본 또는 HTTPS 주소로 여세요.');return;}
+    connecting=true;say('busy','이 기기의 GitHub 연결 확인 중…');
+    try{
+      const {key,iv,cipher}=await vault('read');
+      const data=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+      const {token,pin}=JSON.parse(new TextDecoder().decode(data));
+      activate(gitInkClient(token),pin,false,true);
+      if(modal.open&&$('inkSecret'))panel();
+    }catch{say('error','이 기기에서 기억한 연결을 해제한 뒤 다시 연결하세요.');}
+    finally{connecting=false;update();}
+  }
+  function stop(){
+    ++serial;clearTimeout(timer);link?.client.close();
+    link=null;busy=false;dirty=false;paused=false;connecting=false;
+    say('off','이 브라우저에서만 사용 중');
+  }
+  async function disconnect(){
+    if(!confirm('이 브라우저에서 자동 동기화를 중단할까요? 필기는 기기와 GitHub 양쪽에 남습니다.'))return;
+    const remove=remembered()||link?.persistent;
+    stop();
+    if(remove){
+      setPref('rememberInkSync',false);
+      try{await vault('clear');}
+      catch{say('error','연결 정보 삭제를 확인하지 못했어요. GitHub에서 해당 토큰을 취소하세요.');}
+    }
+    if(modal.open)panel();
+  }
+  async function remove(rows,all){
+    if(busyDelete||!rows.length&&!profileFault)return;
+    const prompt=all?'이 기기에서 등록된 필기 전체와 개인 학습 결과를 삭제할까요?':'선택한 필기 한 건을 삭제할까요?';
+    if(!confirm(prompt+(link?' 이 기록은 GitHub와 연결된 기기에서도 삭제되며 과거 커밋에는 남습니다.':' GitHub의 기존 백업은 유지됩니다.')))return;
+    const active=link,before=personal;
+    busyDelete=true;
+    try{
+      let pending;
+      if(active){
+        const ids=await Promise.all(rows.map(inkDigest));
+        if(active!==link||before!==personal||!currentStorage())throw Error();
+        pending=[...new Set([...active.deleted,...ids])];
+        if(!temporary&&!setPref(active.queue,pending))throw Error();
+      }
+      const next=all?[]:before.filter(r=>!rows.includes(r));
+      const oldFault=profileFault;if(all)profileFault=false;
+      if(!profileSave(next,all||rows.some(r=>r.role==='train'))){
+        profileFault=oldFault;
+        if(active&&!temporary)setPref(active.queue,active.deleted);
+        return;
+      }
+      if(active)active.deleted=pending;
+      if(all){practice=null;labStatus();}
+      recordPanel();
+    }catch{alert('기록이 변경되었거나 저장이 불가능해요. 삭제를 완료하지 않았습니다.');}
+    finally{busyDelete=false;if(dirty)queue();}
+  }
+  function panel(){
+    if(pointer)return;
+    const connected=!!link;
+    const info=connected?
+      '<div class="cloudTarget"><span>비공개 저장소</span><strong id="targetName"></strong><code>'+INK_REMOTE_PATH+'</code></div>'+
+      '<p class="labHint">'+(link.persistent?'이 기기에서 자동으로 다시 연결합니다.':'이 창을 닫으면 연결이 해제됩니다.')+' 저장한 뒤와 화면으로 돌아올 때 동기화하고, 앱을 보는 동안 15초마다 확인해요.</p>'+
+      '<button class="primary wide" id="pushNow">지금 동기화</button>':
+      '<p class="labHint">이 기기에서 저장한 학습·평가 필기를 내 GitHub 비공개 저장소와 합칩니다. 기본 모델과 단어장은 그대로 유지돼요.</p>'+
+      '<ol class="cloudSteps"><li>내 비공개 저장소 <b>Hangeulit-MyInk</b>의 main에 필기 파일이 있으면 다음 단계로 가세요. <a href="https://github.com/harok7054-gif/Hangeulit#github-sync" target="_blank" rel="noopener noreferrer">처음 준비하는 방법 ↗</a></li>'+
+      '<li><a href="https://github.com/settings/personal-access-tokens/new?name=Hangeulit%20MyInk&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHub에서 토큰 만들기 ↗</a><br>Only select repositories에서 이 저장소 하나만 선택하고 Contents를 Read and write로 설정하세요.</li></ol>'+
+      '<div class="labField"><label for="inkSecret">Fine-grained 토큰</label><input type="password" id="inkSecret" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="이 기기에서 직접 입력"></div>'+
+      '<label class="keepLink"><input type="checkbox" id="keepLink">이 기기에서 연결 기억</label>'+
+      '<p class="labHint">선택하면 이 브라우저에 암호화한 토큰과 키를 보관합니다. 본인만 사용하는 기기에서 선택하세요.</p>'+
+      '<button class="primary wide" id="connectGit">연결하고 동기화</button>';
+    openBox('GitHub 동기화',
+      '<div class="syncSummary"><strong id="syncCount"></strong><span id="syncNotice" role="status"></span></div>'+
+      info+((connected||remembered())?'<button class="wide" id="disconnectGit">연결 해제</button>':'')+
+      '<p class="labPrivacy">JSON에는 정답과 획 좌표가 포함됩니다. 연결 중 삭제한 필기는 다른 기기에서도 삭제됩니다. 이전 버전은 비공개 Git 기록에 남습니다.</p>'+
+      '<button class="lightBtn" id="backInk">‹ 기록 · 백업</button>');
+    if(connected){
+      $('targetName').textContent=link.pin.owner+'/'+INK_REMOTE_NAME;
+      $('pushNow').onclick=()=>{paused=false;run();};
+    }else{
+      $('connectGit').onclick=connect;
+      $('keepLink').disabled=temporary||!('indexedDB' in window);
+      if(!canConnect()){
+        $('inkSecret').disabled=true;$('keepLink').disabled=true;
+        say('error','동기화는 보안 연결에서만 가능합니다. 기기의 HTML 원본이나 HTTPS 주소로 여세요.');
+      }else if(profileFault)say('error','읽을 수 없는 기기 필기 기록을 먼저 확인하세요.');
+    }
+    if($('disconnectGit'))$('disconnectGit').onclick=disconnect;
+    $('backInk').onclick=()=>recordPanel();
+    update();
+  }
+  function wake(){
+    if(link&&!paused&&!document.hidden&&(dirty||Date.now()-last>5000))queue(300);
+  }
+  modal.addEventListener('close',()=>{if($('inkSecret'))$('inkSecret').value='';});
+  $('syncBadge').onclick=panel;
+  window.addEventListener('online',wake);
+  window.addEventListener('focus',wake);
+  document.addEventListener('visibilitychange',wake);
+  window.addEventListener('storage',e=>{
+    if(link?.persistent&&(e.key===null||e.key==='haninkLab.rememberInkSync'&&e.newValue!=='true')){
+      stop();if(modal.open&&$('pushNow'))panel();
+    }
+  });
+  setInterval(()=>{if(link&&!link.failures&&!paused&&!document.hidden&&!busy)queue(20);},15000);
+  return {saved,panel,update,restore,remove,connected:()=>!!link};
+})();
+
 // Only a deliberate save creates a label. Neither the live guess, the demo nor
 // the practice prompt is allowed to bias the recognizer or add training data.
 function hasHandwriting(){
@@ -104578,7 +105035,7 @@ function labStatus(){
   const n=countLabels(),live=hasHandwriting();
   $('teach').querySelector('span').textContent=practice?'정답 확인':live?'정답 등록':'내 글씨 학습';
   $('teach').disabled=!!pointer||!!(practice&&!live);
-  $('records').disabled=!!pointer;
+  $('records').disabled=$('syncBadge').disabled=!!pointer;
   $('recordCount').textContent=profileFault?'저장 형식 확인':trainingNow?'학습 중…':
     (n.train&&!useLearned?'꺼짐 · ':'')+'학습 '+n.train+' · 평가 '+n.test;
   $('volatileNote').hidden=!temporary;
@@ -104598,7 +105055,7 @@ function labStatus(){
 function resetBoard(){
   cancel();ink=[];undos=[];redos=[];example='';base={...viewSize};viewport();tool(false);paint();schedule();
 }
-function profileSave(next,refit=true,refreshResult=true){
+function profileSave(next,refit=true,refreshResult=true,fromSync=false){
   if(profileFault){alert('저장된 필기 형식을 먼저 확인하세요.');return false;}
   try{ next=checkedInk(next); }catch(e){alert(e.message);return false;}
   if(!temporary){
@@ -104618,6 +105075,7 @@ function profileSave(next,refit=true,refreshResult=true){
     anotherWord();
   }
   personal=next;compareId++;lastComparison=null;
+  if(!fromSync)githubInk.saved();
   if(refit){
     round++;cancel();trainingNow=next.some(r=>r.role==='train');
     sendReader(trainPacket());
@@ -104649,7 +105107,8 @@ function captureWord(){
     '<div class="labField"><label for="groundTruth">직접 쓴 단어</label><input id="groundTruth" autocomplete="off" maxlength="8" spellcheck="false" placeholder="한글 1~8글자"></div>'+
     '<p id="guessHint" class="labHint"></p><div id="partition"></div><div id="splitHelp" class="labHint"></div>'+
     '<div id="labError" role="alert"></div><div class="saveChoices"><button class="primary" id="saveTrain">학습에 저장</button><button id="saveTest">평가에만 저장</button></div>'+
-    (temporary?'<p class="storeAlert">이 창에서만 임시 보관합니다. 닫거나 새로고침하기 전에 내보내세요.</p>':
+    (githubInk.connected()?'<p class="labPrivacy">정답과 획 좌표를 비공개 GitHub 저장소에 동기화합니다. 평가 필기는 학습에 쓰지 않습니다.</p>':
+      temporary?'<p class="storeAlert">이 창에서만 임시 보관합니다. 닫거나 새로고침하기 전에 내보내세요.</p>':
       '<p class="labPrivacy">정답과 획 좌표를 이 브라우저에 저장합니다. 평가 필기는 학습과 추천에서 제외합니다.</p>'));
   $('guessHint').textContent=practice?'칸마다 해당 글자가 맞는지 확인하세요.':(predicted?'현재 표시된 단어는 ‘'+predicted+'’입니다. ':'')+'정답을 직접 입력하세요.';
   const input=$('groundTruth');
@@ -104800,9 +105259,10 @@ function recordPanel(view='manage'){
       '<p class="labHint">같은 단어를 세 번 학습한 뒤, 새로 쓴 두 번으로 개인화 전후를 비교해요.</p>'+
     '</section>'+
     '<div id="manage">'+
+    '<button id="syncHub">'+icon('sync')+'<span><strong>GitHub 동기화</strong><small id="cloudNotice"></small></span><b aria-hidden="true">›</b></button>'+
     '<section class="labBackup"><h3>필기 백업</h3>'+
       '<p class="labPrivacy">'+(temporary?'닫거나 새로고침하기 전에 내보내세요. ':'브라우저나 파일 경로를 바꾸기 전에 내보내세요. ')+
-      'GitHub와 다른 기기로 자동 전송되지 않습니다. 백업에는 정답과 필기 좌표가 포함돼요.</p>'+
+      '백업에는 정답과 필기 좌표가 포함돼요.</p>'+
       '<div class="backup"><button id="exportInk">내보내기</button><button id="importInk">불러오기</button><button id="wipeInk">전체 삭제</button></div>'+
       '<div id="backupHint" role="status"></div><input type="file" id="importFile" accept=".json,application/json" hidden></section>'+
     '<label class="pref switchLabel">개인 학습 적용<input id="adaptToggle" type="checkbox" role="switch"><span class="toggle"></span></label>'+
@@ -104849,25 +105309,18 @@ function recordPanel(view='manage'){
         line.className='inkRecord';
         const name=document.createElement('span');name.textContent=row.label+' · '+(row.role==='train'?'학습':'평가');
         const remove=document.createElement('button');remove.textContent='삭제';
-        remove.onclick=()=>{
-          if(!confirm('이 필기 한 건을 삭제할까요?'))return;
-          if(profileSave(personal.filter((_,j)=>index!==j),row.role==='train'))recordPanel();
-        };
+        remove.onclick=()=>githubInk.remove([row],false);
         line.append(thumb(row.paths),name,remove);list.appendChild(line);
       }
     };
     $('entries').appendChild(details);
   }
   $('exportInk').disabled=$('wipeInk').disabled=!personal.length&&!profileFault;
+  $('syncHub').onclick=githubInk.panel;githubInk.update();
   $('exportInk').onclick=exportInk;
   $('importInk').onclick=()=>$('importFile').click();
   $('importFile').onchange=e=>{importInk(e.target.files[0]);e.target.value='';};
-  $('wipeInk').onclick=()=>{
-    if(!confirm('저장한 필기와 개인 학습 결과를 모두 삭제할까요? 단어장은 남습니다.'))return;
-    const oldFault=profileFault;profileFault=false;
-    if(profileSave([])){practice=null;labStatus();recordPanel();}
-    else profileFault=oldFault;
-  };
+  $('wipeInk').onclick=()=>githubInk.remove(personal,true);
 }
 $('teach').onclick=captureWord;
 $('records').onclick=()=>recordPanel();
@@ -104887,6 +105340,8 @@ applyPrefs();resize();
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
 else window.addEventListener('resize',resize);
 initialize();updateSaved();emptyResult();demo('하늘');
+
+githubInk.restore();
 
 </script>
 </body>

@@ -17,7 +17,7 @@ for(let [word,strokes] of [...Object.entries(examples),...testWords,...Object.en
  assert.equal(a[0].w,word);assert.equal(b[0].w,word);assert.equal(new Set(a.map(o=>o.w)).size,a.length);
  assert.ok(a.every((o,i)=>!i||a[i-1].score>=o.score));
 }
-assert.ok(!html.includes('<iframe')&&!html.includes('@@')&&!html.includes('fetch(')&&!html.includes('XMLHttpRequest')&&!html.includes('https://fonts'));
+assert.ok(!html.includes('<iframe')&&!html.includes('@@')&&!html.includes('XMLHttpRequest')&&!html.includes('https://fonts'));
 assert.ok(html.match(/<script/g).length===6);
 const lex=source('lex').split('\n'), summary=require('../docs/dictionary.json');
 const seen=new Set(),special=new Map();
@@ -40,5 +40,10 @@ assert.equal(count,lex.length);
 for(const [w,terms] of Object.entries({황제:['emperor'],화제:['topic'],고착:['fixation','entrenchment','solidification','stuck'],교착:['deadlock','impasse'],사과:['apple','apology']}))
   for(const term of terms)assert.ok(special.get(w).has(term),w+' '+term);
 assert.ok(!special.get('고착').has('deadlock'));
-if(html.includes('data-offline>'))assert.ok(html.includes("connect-src 'none'"));
+if(html.includes('data-offline>')){
+  assert.ok(html.includes("connect-src https://api.github.com; worker-src blob:"));
+  assert.ok(!html.includes('https://api.github.com/repos/'));
+  assert.ok(!html.match(/github_pat_[a-zA-Z0-9_]{25,}/));
+  assert.equal((html.match(/globalThis\.fetch\.bind/g)||[]).length,1);
+}
 console.log('PASS JS + WASM,',count,'headwords,',senses,'rows,',links,'distinct word/gloss pairs');

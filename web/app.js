@@ -488,7 +488,7 @@ function about(){
   openBox('오프라인 사용 안내',
     '<p>마우스나 펜, 손가락으로 한글 단어를 왼쪽부터 한 줄로 써 보세요. 최대 8글자까지 인식하며, 글자 사이에 간격을 두면 더 잘 읽습니다.</p>'+
     '<p>필기가 멈추면 기기에서 소형 CNN이 글씨를 읽고 '+keys.length.toLocaleString('ko-KR')+'개 표제어의 영어 뜻을 검색합니다. 추가 학습한 모델도 합성 자료를 사용해 흘려 쓴 글씨나 이어 쓴 획은 잘못 읽을 수 있습니다. 일부 뜻은 자동으로 정리되어 문맥과 다를 수 있습니다.</p>'+
-    '<p class="note">필기와 정답은 명시적으로 저장한 경우에만 이 브라우저에 남습니다. 학습과 평가는 기기에서 처리합니다. 내보낸 JSON에는 손글씨 좌표가 포함됩니다.</p>'+
+    '<p class="note">인식과 학습은 기기에서 처리합니다. 직접 등록한 필기만 보관하며, GitHub 연결을 켜면 학습·평가 기록과 삭제 정보가 비공개 저장소에 동기화됩니다.</p>'+
     '<p>실험판은 2.0과 별도입니다. 아이폰은 실험판을 제공하는 주소를 Safari에서 열어 주세요. 파일 미리보기에서는 필기가 작동하지 않을 수 있어요. 손가락으로 쓰실 때 펜 전용 모드는 꺼 두세요. 입력이 끊길 때는 설정에서 손가락 입력 방식을 바꿔 보세요. 아이폰의 자동 모드는 터치 방식을 우선 사용합니다.</p>'+
     '<p class="availability" id="cacheStatus"></p>'+
     (localDocument?'':'<p>아래 파일에는 사용자가 저장한 학습 기록이 포함되지 않습니다. PC에서 브라우저로 열어 주세요.</p><button id="download" class="primary wide">'+icon('save')+'오프라인 파일 저장</button>')+
@@ -595,7 +595,7 @@ $('copyTerms').onclick=()=>copyText(current+'\n'+currentRows.map(([,p,c,a,b])=>[
 // User-added words stay in this browser and use the same CNN dictionary decoder.
 function localWordsPanel(){
   const local=Object.keys(myWords);
-  openBox('내 단어 관리','<p class="note">추가한 단어는 이 브라우저에서만 사용합니다. 원본 필기와 단어를 서버에 보내지 않습니다.</p><div id="localList"></div><button id="newWord" class="primary wide">단어 추가</button>');
+  openBox('내 단어 관리','<p class="note">추가한 단어는 이 브라우저에서만 사용합니다. GitHub 필기 백업에 직접 추가한 영어 뜻은 포함되지 않습니다.</p><div id="localList"></div><button id="newWord" class="primary wide">단어 추가</button>');
   const out=$('localList');
   if(!local.length)out.innerHTML='<p class="blank">아직 추가한 단어가 없어요.</p>';
   for(const w of local){
@@ -702,3 +702,5 @@ applyPrefs();resize();
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
 else window.addEventListener('resize',resize);
 initialize();updateSaved();emptyResult();demo('하늘');
+
+githubInk.restore();

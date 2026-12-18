@@ -22,6 +22,7 @@ function session(memory,blocked=false){
   const $=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
   const packets=[],alerts=[],downloads=[];
   const ui={
+    githubInk:{connected:()=>false,saved(){},update(){},panel(){},remove(){}},
     $,alert:m=>alerts.push(m),confirm:()=>true,icon:()=>'',openBox:()=>{
       $('modal').open=true;
       for(const id of ['saveTrain','saveTest','groundTruth','coachWord','labError'])elements.delete(id);

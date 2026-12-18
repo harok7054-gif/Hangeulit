@@ -59,6 +59,7 @@ def main():
         print('신뢰하는 개인 Wi-Fi에서만 사용하세요. 같은 Wi-Fi에 연결한 휴대폰이나 태블릿의 브라우저에서 아래 주소를 여세요.')
         print(f'\nhttp://{address}:{host.server_port}{route}\n',flush=True)
         print('등록한 필기는 화면을 연 브라우저가 보관합니다. 임시 보관 안내가 뜨면 닫기 전에 내보내세요.')
+        print('이 Wi-Fi 주소에서는 GitHub 연결을 사용할 수 없습니다. JSON 내보내기와 불러오기는 가능합니다.')
         print('화면이 열린 뒤 Ctrl+C로 파일 제공을 종료할 수 있습니다.')
         try:host.serve_forever()
         except KeyboardInterrupt:pass
