@@ -2,7 +2,7 @@ const fs=require('fs'), assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2]||__dirname+'/../dist/Hangeulit_Offline.html','utf8');
 const source=id=>html.match(new RegExp('<script id="'+id+'"[^>]*>([\\s\\S]+?)</script>'))[1];
 const binary=id=>new Uint8Array(Buffer.from(source(id),'base64'));
-const api=new Function(source('recognizer')+';return {engine,buildDict,loadNetwork}')();
+const api=new Function(source('recognizer')+';return {engine,buildDict,loadNetwork:loadBlend}')();
 const dict=api.buildDict(source('lex')),wasm=binary('wasm'),weights=binary('weights');
 const w=api.loadNetwork(weights,wasm);
 const run=api.engine(w,dict),js=api.engine(api.loadNetwork(weights),dict);

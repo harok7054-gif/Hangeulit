@@ -15,3 +15,6 @@ dist/
 raw/
 node_modules/
 .DS_Store
+Hangeulit_MyInk*.json
+*personal-ink*.json
+local-ink/

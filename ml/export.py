@@ -21,7 +21,7 @@ def quant():
    q=np.round(w/scale).astype(np.int8)
    data.extend(struct.pack('<II',len(b),len(w)));data.extend(b.astype('<f').tobytes());data.extend(scale.astype('<f').tobytes());data.extend(q.tobytes())
  return data
-open('model.bin','wb').write(quant())
+open(sys.argv[2] if len(sys.argv)>2 else 'model.bin','wb').write(quant())
 x,y=synth(365,0,'안녕하세요하늘학교물사과로봇강아지')
 x.permute(0,2,3,1).numpy().tofile('xtest.bin')
 net(x).detach().numpy().tofile('ytest.bin')

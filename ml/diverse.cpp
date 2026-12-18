@@ -60,10 +60,29 @@ struct Writer{
     case 0: if(r()<.19)line(0,.02,.76,-.06,.92,.14,1.15,.75,1.17,1);else if(r()<.38)line(0,0,1,0,1-k*.62,.58,1-k*1.47,1);else line(0,0,1,0,1-k*.43,1);break;
     case 2: line(0,0,k*.24,1,1,1);break;
     case 3: if(r()<.48) line(1,0,0,0,0,1,1,1);else {line(0,0,1,0);line(0,0,0,1,1,1);} break;
-    case 5: if(r()<.50) line(0,0,1,0,.94,.5,.02,.5,0,1,1,1);
+    case 5:
+#ifdef COMPACT_INK
+       // One-stroke open rieul with a loop or a short rising final segment.
+       if(r()<.53){
+          float a=u(.28,.84);
+          if(r()<.58) line(0,0,a*.68,-.035,a,.09,a,.38,a-u(.07,.36),.81,a-.10,1,a+.12,.95,1,u(.5,1));
+          else line(0,0,a,0,a*.87,.38,a*.18,.51,a*.15,.86,a*.34,.98,1,u(.45,.96));
+          break;
+       }
+#endif
+       if(r()<.50) line(0,0,1,0,.94,.5,.02,.5,0,1,1,1);
        else{line(0,0,1,0,.91,.5);line(.04,.5,.94,.5);line(.04,.5,.02,1,1,1);}break;
     case 6:box(0);break;
-    case 7: if(r()<.32){line(0,0,0,1,1,1,1,0);line(0,.49,1,.49);}
+    case 7:
+#ifdef COMPACT_INK
+       if(r()<.6){
+         float mid=u(.34,.65),b=u(.15,.38);
+         if(r()<.50)line(0,0,0,.48,b,.96,1-b,1,.95,.54,1,0);
+         else{line(0,0,.035,.58,b,1,1-b,1);line(1,0,.97,.39,1-b,1);}
+         line(.04,mid,.95,mid-.02);break;
+       }
+#endif
+       if(r()<.32){line(0,0,0,1,1,1,1,0);line(0,.49,1,.49);}
         else{line(0,0,0,1);line(1,0,1,1);line(0,.51,1,.51);line(.01,1,1,1);}break;
     case 9:ss();break;
     case 11: circle();break;
@@ -99,7 +118,13 @@ struct Writer{
    float base=t?(tight?u(.60,.83):u(.44,.713)):1;
    if(V){
     float s=(v%2&&v!=20?u(.29,.51):u(.36,.655)),mx=u(-.015,.185),sy=u(-.025,.237);
-    cons(c,0,sy*base,s,base*u(.46,.925));
+    float ch=u(.46,.925);
+#ifdef COMPACT_INK
+    if(v==20 && r()<.82){
+       s=u(.37,.69);mx=u(.04,.22);ch=t?u(.42,.77):u(.28,.8);sy=u(.065,.28);
+    }
+#endif
+    cons(c,0,sy*base,s,base*ch);
     vert(v,s+mx,0,1-s-mx,base);
    }else{
     float span=H?1:((v==10||v==15)?u(.48,.63):u(.47,.78));
@@ -121,6 +146,9 @@ struct Writer{
       fy-=u(.0,.104);
       if(!V&&!H&&t==21&&r()<.62){sx=u(.565,.78);fw=u(.165,.34);fy=u(.67,.83);}
     }else if(b[t]==-1){sx+=n()*.085f;}
+    #ifdef COMPACT_INK
+    if(t && b[t]==-1 && r()<.5){fw=u(.41,.83);sx=u(.27,.57)-(fw-.4)*.50;fy=base+u(.01,.086);}
+#endif
     if(b[t]==-1)cons(a[t],sx,fy,fw,1-fy);
     else{cons(a[t],sx,fy,fw*.43,1-fy);cons(b[t],sx+fw*.53,fy,fw*.47,1-fy);}
    }
@@ -139,6 +167,9 @@ struct Writer{
    }
    if (r()<.19) {auto j=rnd()%paths.size(); reverse(paths[j].begin(),paths[j].end());}
    float rot=n()*.073*f,xs=u(.77,1.19),skew=n()*.077*f;
+   #ifdef COMPACT_INK
+   if(V && r()<.78)xs=u(.48,.90);
+#endif
    for(auto &p:paths){
     auto q=p;float rad=u(0,b);
     for(int j=1;j+1<p.size();j++)p[j]=q[j]*(1-2*rad)+(q[j-1]+q[j+1])*rad;

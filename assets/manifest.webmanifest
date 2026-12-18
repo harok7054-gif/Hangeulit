@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "한글잇 · 손글씨 한영 번역기",
-  "short_name": "한글잇",
+  "name": "한글잇 · 내 글씨 학습실",
+  "short_name": "한글잇 학습실",
   "description": "한글 단어를 쓰면 기기에서 영어 뜻을 찾아줍니다.",
   "lang": "ko",
   "display": "standalone",

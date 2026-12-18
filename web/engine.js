@@ -16,9 +16,16 @@ function loadNetwork(bin, wasm) {
     if(fn){ mem.set(bias,dest);dest+=bias.length;mem.set(weights,dest);dest+=weights.length;}
     else layers.push({out,rows,bias,weights});
   }
-  if(fn)return x=>{mem.set(x,fn.input()>>2);let p=fn.run()>>2;return mem.slice(p,p+68)};
+  // infer.c stores the last 256 post-ReLU features in buffer A before writing logits to B.
+  if(fn)return (x,features)=>{
+    const h=fn.input()>>2;
+    mem.set(x,h);
+    const p=fn.run()>>2;
+    if(features)features.set(mem.subarray(h,h+256));
+    return mem.slice(p,p+68);
+  };
   // Classic JS also works where a browser policy disallows WebAssembly.
-  return x=>{
+  return (x,features)=>{
     let I=24,C=4;
     for(let l=0;l<7;l++){
       const {out:D,bias,weights:W}=layers[l],conv=l<5,stride=[1,2,2,1,2][l],O=conv?I/stride:1;
@@ -44,11 +51,32 @@ function loadNetwork(bin, wasm) {
         }
       }
       if(l!==6)for(let k=0;k<y.length;k++)if(y[k]<0)y[k]=0;
+      if(l===5&&features)features.set(y);
       x=y;I=O;C=D;
     }
     return x;
   };
 }
+// The narrow-letter checkpoint is used only on narrow input. The base
+// model remains the default. Both share the same 256-dimensional layer layout.
+function loadBlend(bin,wasm){
+  const size=299032;
+  if(bin.length===size)return loadNetwork(bin,wasm);
+  if(bin.length!==2*size)throw Error('Wrong model size');
+  const wide=loadNetwork(bin.slice(0,size),wasm);
+  const narrow=loadNetwork(bin.slice(size),wasm);
+  return (x,h,ar=1)=>{
+    const mix=Math.max(0,Math.min(1,(.763-ar)/.15));
+    if(mix===0)return wide(x,h);
+    if(mix===1)return narrow(x,h);
+    const second=h?new Float32Array(256):undefined;
+    const a=wide(x,h),b=narrow(x,second);
+    for(let j=0;j<68;j++)a[j]+=(b[j]-a[j])*mix;
+    if(h)for(let j=0;j<256;j++)h[j]+=(second[j]-h[j])*mix;
+    return a;
+  };
+}
+function ratio(strokes){const b=bound(strokes);return b.w/b.h;}
 function bound(strokes) {
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
   for(const s of strokes)for(const [x,y] of s){
@@ -133,8 +161,22 @@ function splits(ink) {
       let box=bound(ink.slice(a,e)),ar=box.w/box.h,h=box.h/H;
       if(ar<.16||ar>2.7||h<.3)continue;
       let gap=0;
-      for(let m=a+1;m<e;m++)gap=Math.max(gap,cuts[m]);
-      let c=1.6*(Math.log(ar/.86))**2+6*(1-h)**2+16*Math.max(0,gap-.14)**1.25+9*Math.max(0,ar-1.28)**2;
+      for(let m=a+1;m<e;m++){
+        // A wide consonant-to-vowel gap alone does not prove two complete blocks.
+        const internal=m-a<2||e-m<2;
+        gap=Math.max(gap,cuts[m]*(internal ? .52 : 1));
+      }
+      let c=(ar<.86 ? .92 : 1.6)*(Math.log(ar/.86))**2+4.5*(1-h)**2+
+        16*Math.max(0,gap-.14)**1.25+9*Math.max(0,ar-1.28)**2;
+      // A vertical white lane between two tall, self-contained groups matters even
+      // if the bounding box around the entire word is almost square.
+      for(let m=a+2;m<=e-2;m++){
+        if(cuts[m]<.065)continue;
+        const l=bound(ink.slice(a,m)),r=bound(ink.slice(m,e));
+        if(Math.min(l.h,r.h)<.61*box.h||Math.min(l.w,r.w)<.23*box.h)continue;
+        if(l.w/l.h<.27||r.w/r.h<.27)continue;
+        c+=Math.min(1.95,Math.max(0,cuts[m]-.065)*14);
+      }
       if(a>0)c+=Math.min(6,9*Math.max(0,.075-cuts[a]))+.23;
       for(let v of beam[a]){
         if(v.parts.length<8)beam[e].push({parts:[...v.parts,[a,e]],pen:v.pen+c});
@@ -203,9 +245,9 @@ function engine(net,words) {
   function infer(strokes){
     const hash=JSON.stringify(strokes);
     if(cache.has(hash))return cache.get(hash);
-    const img=raster(strokes),raw=net(img),d=describe(raw);
+    const ar=ratio(strokes),img=raster(strokes),raw=net(img,null,ar),d=describe(raw);
     if(d.certainty>.24){
-      const extra=net(raster(strokes,1.46,.08)),b=net(raster(strokes,1.85,1));
+      const extra=net(raster(strokes,1.46,.08),null,ar),b=net(raster(strokes,1.85,1),null,ar);
       for(let j=0;j<68;j++)raw[j]=raw[j]*.45+extra[j]*.3+b[j]*.25;
     }
     // Test the contour of the final pen stroke in the original aspect ratio.
@@ -217,7 +259,7 @@ function engine(net,words) {
       raw[40]-=ring*1.65;
       raw[56]-=ring*1.2;
       // Estimate the upper part separately. Never discard the first prediction.
-      const upper=net(raster(strokes.slice(0,-1)));
+      const body=strokes.slice(0,-1),upper=net(raster(body),null,ratio(body));
       for(let k=0;k<40;k++)raw[k]+=(upper[k]-raw[k])*.40*ring;
     }
     // Compare ㅗ / ㅛ and ㅜ / ㅠ by counting separate bars on their shared baseline.
@@ -274,10 +316,12 @@ function engine(net,words) {
     }
     if(!best.length)return {items:[],raw:bestRaw};
     const first=best[0],topCost=first.cost;
+    const rival=best.find(o=>o.L!==first.L);
+    const ambiguous=rival && rival.cost-topCost<4.5;
     let topScore=98*Math.exp(-(first.unc*1.4+first.sum+Math.max(0,first.geometry-.5)*1.75)/(12*Math.sqrt(first.L)));
     for(let j=1;j<best.length;j++){
       const o=best[j];
-      if(o.L!==first.L)o.cost+=9;
+      if(o.L!==first.L)o.cost+=ambiguous?1.25:8;
       else {
         let k=0;
         for(let i=0;i<o.L;i++)if(o.w[i]!==first.w[i])k++;
@@ -285,7 +329,14 @@ function engine(net,words) {
       }
     }
     best.sort((a,b)=>a.cost-b.cost);
+    if(ambiguous&&best.indexOf(rival)>3){
+      best.splice(best.indexOf(rival),1);
+      best.splice(3,0,rival);
+      // Keep a competing length visible, while preserving displayed score order.
+      best.splice(4);
+      best.sort((a,b)=>a.cost-b.cost);
+    }
     const items=best.slice(0,5).map(o=>({w:o.w,score:Math.max(1,Math.min(99,Math.round(topScore*Math.exp((topCost-o.cost)/(14*Math.pow(first.L,.19))))))}));
-    return {items,raw:bestRaw,weak:topScore<55||(bestRaw!==first.w&&first.sum>8)};
+    return {items,raw:bestRaw,lengthConflict:!!ambiguous,weak:!!ambiguous||topScore<60||(bestRaw!==first.w&&first.sum>8)};
   };
 }

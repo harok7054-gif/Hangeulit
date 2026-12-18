@@ -1,0 +1,51 @@
+.labTag{color:#1557ca;background:#eaf2ff;padding:6px 9px;border-radius:8px;font-size:.88rem;font-weight:690;letter-spacing:-.025em;white-space:nowrap}
+.inkBar{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:12px;order:1}
+.inkBar button,.backup button,.coachRow button,.saveChoices button,.cutLine button{min-height:46px;letter-spacing:-.025em;font-size:.94rem;font-weight:640;border-radius:13px}
+#teach{background:#e3eeff;color:#1555bc;border:1px solid #cbdfff;padding:0 15px;gap:7px}
+#teach:disabled{opacity:.56}
+#records{color:#506585;padding-inline:10px;gap:9px;font-size:.91rem;font-weight:540}
+#records b{line-height:1;font-size:1.4rem;color:#7790b2}
+#practice{position:absolute;top:12px;left:14px;right:14px;z-index:2;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:6px;font-size:.94rem;color:#1555bc}
+#practice span{font-weight:640;overflow-wrap:anywhere}
+#practice button{pointer-events:auto;color:#657693;font-size:.84rem;padding:0 12px;border:1px solid #e1e8f2}
+#practice button,#practice span{background:rgba(246,249,255,.94);padding:10px;border-radius:10px}
+.sheet:has(#practice:not([hidden])) #status{display:none}
+#practice:has(~ #placeholder[hidden]){opacity:.76}
+.labCounters,.backup,.saveChoices,.coachRow,.cutLine,.inkRecord{display:flex;align-items:center;gap:10px}
+.labCounters>div{border-radius:16px;background:#f0f5fe;padding:14px 17px;flex:1;color:#4e6792;font-size:.86rem;font-weight:560}
+.labCounters>div+div{background:#eaf8f3;color:#376e61}
+.labCounters strong{display:block;margin-top:5px;font-size:1.45rem;color:#195abd;font-weight:710}
+.labCounters>div+div strong{color:#177359}
+#coach{margin:20px 0 10px}
+#coach h3{font-size:1.1rem}
+#modalBody .labHint,#modalBody .labPrivacy,#comparison,#splitHelp{font-size:.90rem;line-height:1.54;color:#576b87;margin:8px 0 11px;word-break:keep-all}
+#modalBody .labPrivacy{font-size:.85rem;margin:17px 0 9px}
+.coachRow input,.labField input{min-width:0;width:100%;height:48px;padding-inline:13px;border-radius:12px;background:#fafcff;border:1px solid #ccd8ea;color:var(--ink);outline:none;font-size:16px}
+.coachRow button{padding-inline:19px}
+.coachRow input:focus,.labField input:focus{border-color:#3977ee;box-shadow:0 0 0 3px #eef4ff}
+.labField label{display:block;margin:2px 0 8px;font-weight:590;color:#3c4e6c}
+#labError{color:#a04132;font-size:.91rem;line-height:1.55;margin:8px 0;word-break:keep-all}
+#partition>svg{display:block;width:100%;height:110px;border-radius:13px;background:#f4f7fc}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(74px,100%),1fr));gap:7px}
+.piece{border-radius:13px;background:#f1f6fe;text-align:center;padding:5px 0 11px}
+.piece svg{display:block;width:100%;height:86px}
+.piece strong{font-size:.9rem;color:#1c58b1}
+.inkRecord{justify-content:space-between;border-bottom:1px solid #e7ecf2}
+.inkRecord svg{width:65px;height:56px}.inkRecord span{flex:1}
+.inkRecord button,.backup button{min-height:44px;font-weight:590;padding-inline:9px;color:#395f9a}
+.backup button{flex:1;background:#f1f5fb}
+.inkRecord button,#wipeInk{color:#ad413c}
+.cutLine{margin-top:7px;flex-wrap:wrap;justify-content:space-between;gap:5px}
+.cutLine span{font-weight:600}
+.cutLine button,#saveTest{background:#e8f1fc;color:#285587}
+.cutLine button{font-size:.84rem;padding:4px 8px}
+.cutLine button:disabled,#compareNow:disabled{background:#f1f4f9;color:#8796ab}
+.saveChoices button{flex:1}
+#comparison table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;margin-top:7px}
+#comparison th,#comparison td{padding:9px 4px;border-block-end:1px solid #e8eef6;overflow-wrap:anywhere}
+#comparison strong{display:block;font-weight:650;color:#1258b5;font-size:1.05rem}
+#comparison .labGood{color:#0b765a}#comparison .labMiss{color:#a04434}
+#entries summary,#partition summary{cursor:pointer;padding:7px 0;color:#3d5c8e}
+@media(max-width:860px){.inkBar{margin:6px 0 0}.inkBar button{min-height:44px}.outputSide{margin-top:4px}.labTag{font-size:.77rem;padding:5px 7px}.langs,.identity+.vr{display:none}}
+@media(max-width:480px){body:not(.widePad) .paper{height:clamp(201px,calc(100svh - 529px - var(--safe-t) - var(--safe-b)),334px)}#teach{padding-inline:11px}.piece svg{height:69px}.labCounters>div{padding:13px}.backup{gap:5px}.backup button{font-size:.86rem}.inkBar{gap:0}#records{padding:0 6px}.cutLine button{font-size:.8rem}}
+@media(max-width:350px){#records,#teach{font-size:.81rem}.saveChoices button{font-size:.81rem}.coachRow button{font-size:.86rem;padding-inline:13px}.labTag{font-size:.74rem}.navActions{gap:0}.cutLine span{width:100%}.cutLine button{flex:1}}

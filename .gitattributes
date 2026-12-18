@@ -7,3 +7,5 @@
 *.gz binary
 Hangeulit_Offline.html -text -diff
 data/v1.txt -text
+Hangeulit_Personal_Lab.html -text -diff
+*.cmd text eol=crlf

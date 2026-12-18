@@ -1,0 +1,62 @@
+{
+  "regular": [
+    {
+      "syllables": 8192,
+      "correct": 8019,
+      "final_ng": 492,
+      "correct_final_ng": 492,
+      "initial": 8133,
+      "vowel": 8093,
+      "final": 8167
+    },
+    {
+      "syllables": 8192,
+      "correct": 7964,
+      "final_ng": 492,
+      "correct_final_ng": 492,
+      "initial": 8108,
+      "vowel": 8071,
+      "final": 8159
+    }
+  ],
+  "diverse": [
+    {
+      "syllables": 8192,
+      "correct": 7834,
+      "final_ng": 669,
+      "correct_final_ng": 658,
+      "initial": 8104,
+      "vowel": 8029,
+      "final": 8056
+    },
+    {
+      "syllables": 8192,
+      "correct": 7832,
+      "final_ng": 669,
+      "correct_final_ng": 659,
+      "initial": 8109,
+      "vowel": 8019,
+      "final": 8064
+    }
+  ],
+  "compact": [
+    {
+      "syllables": 8192,
+      "correct": 6673,
+      "final_ng": 524,
+      "correct_final_ng": 511,
+      "initial": 7281,
+      "vowel": 7994,
+      "final": 7657
+    },
+    {
+      "syllables": 8192,
+      "correct": 7810,
+      "final_ng": 524,
+      "correct_final_ng": 517,
+      "initial": 8103,
+      "vowel": 8043,
+      "final": 8022
+    }
+  ]
+}

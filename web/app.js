@@ -5,8 +5,8 @@ for(const row of lex.split('\n')){
   if(!row)continue;
   let b=row.indexOf(' '),w=row.slice(1,b); dictMap.set(w,row.slice(b+1).split('|'));keys.push(w);
 }
-const getPref=(name,defaultValue)=>{try{return JSON.parse(localStorage.getItem('hanink.'+name))??defaultValue}catch{return defaultValue}};
-const setPref=(name,value)=>{try{localStorage.setItem('hanink.'+name,JSON.stringify(value));return true}catch{return false}};
+const getPref=(name,defaultValue)=>{try{return JSON.parse(localStorage.getItem('haninkLab.'+name))??defaultValue}catch{return defaultValue}};
+const setPref=(name,value)=>{try{localStorage.setItem('haninkLab.'+name,JSON.stringify(value));return true}catch{return false}};
 const initial={compat:"auto",auto:true,delay:350,grid:true,width:6,stylusOnly:false};
 const baseSize=keys.length;
 let myWords=getPref('myWords',{});
@@ -22,6 +22,31 @@ let base={w:0,h:0},viewSize={w:0,h:0},vp={x:0,y:0,k:1};
 function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2500);}
 function setStatus(kind,txt){$('status').removeAttribute('title');$('status').hidden=!txt;$('status').dataset.kind=kind;$('status').textContent=txt||'';}
 function decode(text){const str=atob(text.trim()),u=new Uint8Array(str.length);for(let i=0;i<str.length;i++)u[i]=str.charCodeAt(i);return u;}
+let personal=[],useLearned=getPref('enabled',true)!==false,round=0,compareId=0,lastComparison=null;
+let profileFault=false,trainingNow=false,practice=null;
+try{ personal=checkedInk(getPref('handwriting',[])); }catch{ profileFault=true; }
+function fromReader(data){
+  if(data.ready){
+    if(data.round===round){trainingNow=false;labStatus();}
+    return;
+  }
+  if(data.comparison){
+    if(data.serial===compareId)renderComparison(data.comparison);
+    return;
+  }
+  accept(data);
+}
+function sendReader(packet){
+  if(worker)worker.postMessage(packet);
+  else if(reader){
+    const instance=reader;
+    setTimeout(()=>{
+      if(instance!==reader||(packet.ink&&packet.id!==job))return;
+      fromReader(instance(packet));
+    },0);
+  }
+}
+function trainPacket(){return {train:personal.filter(r=>r.role==='train'),round};}
 function initialize(){
   const lex=$('lex').textContent+'\n'+Object.keys(myWords).map(w=>'2'+w+' custom').join('\n');
   const weights=decode($('weights').textContent),wasm=decode($('wasm').textContent);
@@ -29,23 +54,23 @@ function initialize(){
   function fallback(){
     if(worker)worker.terminate();
     worker=null;
-    try{reader=engine(loadNetwork(weights,wasm),buildDict(lex));if(pending)run(pending);}
+    try{reader=inkSession(weights,wasm,lex);sendReader(trainPacket());if(pending)run(pending);if(lastComparison)sendReader(lastComparison);}
     catch{setStatus('hint','모델을 열 수 없어요');emptyResult('직접 수정으로 단어를 찾아보세요.');}
   }
   try{
     const body=$('recognizer').textContent+
-      '\nlet recognize; onmessage=e=>{const p=e.data; if(p.weights){recognize=engine(loadNetwork(p.weights,p.wasm),buildDict(p.lex));postMessage({ready:true});} else {const t=performance.now();const data=recognize(p.ink);postMessage({id:p.id,data,ms:performance.now()-t});}};';
+      '\nlet service; onmessage=e=>{const p=e.data;if(p.weights)service=inkSession(p.weights,p.wasm,p.lex);postMessage(service(p));};';
     url=URL.createObjectURL(new Blob([body],{type:'text/javascript'}));
-    worker=new Worker(url);
-    worker.onmessage=({data})=>{if(data.ready){URL.revokeObjectURL(url);return;}accept(data);};
-    worker.onerror=e=>{e.preventDefault();URL.revokeObjectURL(url);fallback();};
-    worker.postMessage({weights,wasm,lex});
+    const instance=new Worker(url);worker=instance;
+    instance.onmessage=({data})=>{if(worker!==instance)return;if(data.ready)URL.revokeObjectURL(url);fromReader(data);};
+    instance.onerror=e=>{if(worker!==instance)return;e.preventDefault();URL.revokeObjectURL(url);fallback();};
+    worker.postMessage({weights,wasm,lex,...trainPacket()});
   }catch{if(url)URL.revokeObjectURL(url);fallback();}
 }
 function run(p){
+  p.baseOnly=!useLearned;
   pending=p;
-  if(worker)worker.postMessage(p);
-  else if(reader)setTimeout(()=>{if(p.id===job){const t=performance.now();accept({id:p.id,data:reader(p.ink),ms:performance.now()-t});}},0);
+  sendReader(p);
 }
 function cancel(){job++;pending=null;clearTimeout(timer);}
 function recognize(){
@@ -71,6 +96,7 @@ function accept({id,data,ms}){
   }
   weak=data.weak;raw=data.raw||'';results=a;
   if(example)setStatus('sample','예시');
+  else if(data.lengthConflict)setStatus('hint','글자 수와 후보를 확인해 주세요');
   else if(weak)setStatus('hint',raw&&raw!==a[0].w?'필기 추정 ‘'+raw+'’ · 후보 확인':'후보를 확인해 주세요');
   else setStatus('good','인식 완료');
   $('status').title='모델과 사전 처리 시간 '+Math.round(ms)+'ms';
@@ -209,6 +235,7 @@ function paint(){
   for(const q of ink)brush(q);
 }
 function updateTools(){
+  labStatus();
   $('undo').disabled=!undos.length&&!ink.length;$('redo').disabled=!redos.length;
   $('clear').disabled=!ink.length&&!current;$('manual').disabled=!ink.length;
   $('guide').hidden=!example;
@@ -237,7 +264,7 @@ $('clear').onclick=()=>{
   ink=[];example='';base={...viewSize};viewport();tool(false);paint();schedule();
 };
 function demo(w){
-  if(pointer)return;cancel();tool(false);example=w;undos=[];redos=[];base={...viewSize};viewport();
+  if(pointer)return;practice=null;cancel();tool(false);example=w;undos=[];redos=[];base={...viewSize};viewport();
   const paths=examples[w],box=bound(paths),scale=Math.min(base.w*.59/box.w,base.h*.47/box.h);
   ink=paths.map(p=>({demo:true,width:Math.max(5.5,scale*9.3),p:p.map(([x,y])=>[(x-box.left-box.w/2)*scale+base.w/2,(y-box.top-box.h/2)*scale+base.h*.475])}));
   paint();updateTools();setStatus('sample','예시');recognize();
@@ -313,6 +340,7 @@ const findContact=e=>Array.from(e.changedTouches).find(t=>pointer?.source==='nat
 const preventTouch=e=>{if(e.cancelable)e.preventDefault();};
 for(const name of ['contextmenu','selectstart','gesturestart','gesturechange','gestureend'])area.addEventListener(name,preventTouch,block);
 area.addEventListener('touchstart',e=>{
+  if(e.target?.closest?.('button'))return;
   preventTouch(e);
   lastContact=performance.now();
   if(!routeTouch()&&pointer?.source==='pointer')return;
@@ -325,11 +353,13 @@ area.addEventListener('touchstart',e=>{
   startStroke(t,t.identifier,kind,'native');
 },block);
 area.addEventListener('touchmove',e=>{
+  if(e.target?.closest?.('button'))return;
   preventTouch(e);
   const t=findContact(e);if(!t)return;
   insert(point(t));framePaint();
 },block);
 for(const name of ['touchend','touchcancel'])area.addEventListener(name,e=>{
+  if(e.target?.closest?.('button'))return;
   preventTouch(e);lastContact=performance.now();
   const t=findContact(e);if(!t)return;
   const interrupted=name==='touchcancel';
@@ -442,15 +472,15 @@ function about(){
   openBox('오프라인 사용 안내',
     '<p>마우스나 펜, 손가락으로 한글 단어를 왼쪽부터 한 줄로 써 보세요. 최대 8글자까지 인식하며, 글자 사이에 간격을 두면 더 잘 읽습니다.</p>'+
     '<p>필기가 멈추면 기기에서 소형 CNN이 글씨를 읽고 '+keys.length.toLocaleString('ko-KR')+'개 표제어의 영어 뜻을 검색합니다. 추가 학습한 모델도 합성 자료를 사용해 흘려 쓴 글씨나 이어 쓴 획은 잘못 읽을 수 있습니다. 일부 뜻은 자동으로 정리되어 문맥과 다를 수 있습니다.</p>'+
-    '<p class="note">필기 데이터는 외부로 전송하지 않습니다. 단어장과 설정은 이 브라우저에만 저장하며, 발음은 설치된 영어 음성을 사용합니다.</p>'+
-    '<p>아이폰에서는 Safari에서 웹앱을 직접 여세요. 파일 미리보기에서는 필기가 작동하지 않을 수 있어요. 손가락으로 쓰실 때 펜 전용 모드는 꺼 두세요. 입력이 끊길 때는 설정에서 손가락 입력 방식을 바꿔 보세요. 아이폰의 자동 모드는 터치 방식을 우선 사용합니다.</p>'+
+    '<p class="note">필기와 정답은 명시적으로 저장한 경우에만 이 브라우저에 남습니다. 학습과 평가는 기기에서 처리합니다. 내보낸 JSON에는 손글씨 좌표가 포함됩니다.</p>'+
+    '<p>실험판은 2.0과 별도입니다. 아이폰은 실험판을 제공하는 주소를 Safari에서 열어 주세요. 파일 미리보기에서는 필기가 작동하지 않을 수 있어요. 손가락으로 쓰실 때 펜 전용 모드는 꺼 두세요. 입력이 끊길 때는 설정에서 손가락 입력 방식을 바꿔 보세요. 아이폰의 자동 모드는 터치 방식을 우선 사용합니다.</p>'+
     '<p class="availability" id="cacheStatus"></p>'+
-    (localDocument?'':'<p>휴대폰에서는 설정에서 ‘홈 화면에 추가’를 확인해 보세요. PC에서는 아래 파일을 내려받아 브라우저로 열 수 있어요.</p><button id="download" class="primary wide">'+icon('save')+'오프라인 파일 저장</button>')+
+    (localDocument?'':'<p>아래 파일에는 사용자가 저장한 학습 기록이 포함되지 않습니다. PC에서 브라우저로 열어 주세요.</p><button id="download" class="primary wide">'+icon('save')+'오프라인 파일 저장</button>')+
     '<details><summary>사전 데이터 및 글꼴 출처</summary><div id="credits"></div></details>');
   showCacheState();$('credits').append($('sources').content.cloneNode(true));
   if($('download'))$('download').onclick=()=>{
     const link=document.createElement('a');
-    link.href='./Hangeulit_Offline.html';link.download='Hangeulit_Offline.html';
+    link.href='./Hangeulit_Offline.html';link.download='Hangeulit_Personal_Lab.html';
     document.body.append(link);link.click();link.remove();
   };
 }
@@ -461,14 +491,14 @@ $('settings').onclick=()=>{
     '<label class="pref">펜 굵기<select id="width"><option value="4">가늘게</option><option value="6">보통</option><option value="9">굵게</option></select></label>'+
     '<label class="pref switchLabel">입력판 점 격자<input id="grid" type="checkbox" role="switch"><span class="toggle"></span></label>'+
     '<label class="pref switchLabel">펜 전용 모드<input id="stylusOnly" type="checkbox" role="switch"><span class="toggle"></span></label>'+
-    '<button id="phoneHelp">'+icon('mobile')+(smallScreen()?'홈 화면에 추가':'휴대폰에서 열기')+'</button>'+
+    '<button id="phoneHelp">'+icon('write')+'필기 기록 · 학습 관리</button>'+
     '<label class="pref">손가락 입력 방식<select id="compat"><option value="auto">자동</option><option value="touch">터치 우선</option><option value="pointer">포인터 우선</option></select></label>'+
     '<button class="manageLocal" id="manageLocal">'+icon('book')+'내 단어 관리</button>'+
     '<div class="rowBtns"><button class="lightBtn" id="help">'+icon('offline')+'오프라인 사용 안내</button><button class="lightBtn" id="reset">기본값 복원</button></div>');
   $('manageLocal').onclick=localWordsPanel;
   const fill=()=>{$('compat').value=prefs.compat;$('delay').value=prefs.delay;$('width').value=prefs.width;$('grid').checked=prefs.grid;$('stylusOnly').checked=prefs.stylusOnly;};
   fill();for(const name of ['delay','width','grid','stylusOnly','compat'])$(name).onchange=()=>{prefs[name]=name==='compat'?$(name).value:$(name).type==='checkbox'?$(name).checked:+$(name).value;applyPrefs();};
-  $('reset').onclick=()=>{prefs={...initial};applyPrefs();fill();};$('help').onclick=about;$('phoneHelp').onclick=phoneInfo;
+  $('reset').onclick=()=>{prefs={...initial};applyPrefs();fill();};$('help').onclick=about;$('phoneHelp').onclick=recordPanel;
 };
 // Decode only the group containing the selected word. The OCR worker never needs definitions.
 const packedCards=$('vocabulary').textContent.trim().split('\n');
@@ -611,15 +641,6 @@ function adaptDialog(){
 window.visualViewport?.addEventListener('resize',adaptDialog);
 window.visualViewport?.addEventListener('scroll',adaptDialog);
 modal.addEventListener('close',()=>{modal.style.top='';modal.style.bottom='';modal.style.marginBlock='';});
-let installRequest=null;
-const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();installRequest=e;
-  if($('pwaInstall'))$('pwaInstall').hidden=false;
-});
-window.addEventListener('appinstalled',()=>{
-  installRequest=null;if($('pwaInstall'))$('pwaInstall').hidden=true;
-});
 const localDocument=location.protocol==='file:';
 let cacheState=localDocument?'file':'open';
 function showCacheState(state=cacheState){
@@ -638,27 +659,6 @@ function showCacheState(state=cacheState){
   place.dataset.ok=ok?'yes':'no';place.innerHTML=icon(ok?'offline':'info')+'<span></span>';
   place.lastChild.textContent=notes[state];
 }
-function phoneInfo(){
-  const qr=!smallScreen();
-  openBox(qr?'휴대폰에서 열기':'홈 화면에 추가',
-    '<div id="qrHolder"></div>'+
-    (standalone()?'<p class="note">홈 화면에서 실행 중입니다.</p>':
-      '<div class="phoneHelp">'+icon('mobile')+'<div><b>iPhone · iPad</b>Safari에서 공유 메뉴를 열고 ‘홈 화면에 추가’를 선택하세요. ‘웹 앱으로 열기’가 보이면 켜고 추가하세요.</div></div>'+
-      '<div class="phoneHelp">'+icon('home')+'<div><b>Android</b>Chrome의 더보기 메뉴에서 ‘설치 및 바로가기 만들기’ 또는 ‘홈 화면에 추가’를 선택하세요.</div></div>')+
-    '<button class="primary wide" id="pwaInstall" hidden>한글잇 설치</button>'+
-    '<p class="availability" id="cacheStatus" role="status"></p>'+
-    '<p>홈 화면에 추가한 뒤에는 인터넷에 연결된 상태에서 아이콘을 한 번 열어 주세요.</p>');
-  if(qr)$('qrHolder').append($('onPhone').content.cloneNode(true));
-  else if(location.protocol==='file:')$('qrHolder').innerHTML='<p><a href="@@LIVE@@" rel="noopener" target="_blank">한글잇 웹앱 열기</a>에서 시작하세요.</p>';
-  $('pwaInstall').hidden=!installRequest||standalone();
-  $('pwaInstall').onclick=async()=>{
-    const installer=installRequest;if(!installer)return;
-    installRequest=null;$('pwaInstall').hidden=true;
-    try{await installer.prompt();await installer.userChoice;}catch{}
-  };
-  showCacheState();
-}
-$('toPhone').onclick=phoneInfo;
 function enableOffline(){
   showCacheState();
   const offlineCopy=document.documentElement.hasAttribute('data-offline');
@@ -679,6 +679,7 @@ function enableOffline(){
     clearTimeout(timer);showCacheState('open');
   });
 }
+/*PERSONAL_LAB*/
 enableOffline();
 
 applyPrefs();resize();

@@ -1,5 +1,5 @@
-if(!['old','new'].includes(process.argv[2]))throw new Error('node tests/bench.cjs old|new')
-const fs=require('node:fs');const cases=require('./cases.cjs');const {run}=require('./reader.cjs')(process.argv[2]||'new');const {samples,glyph,words,join}=require('./test-ink.cjs');
+if(!['old','new','compact'].includes(process.argv[2]))throw new Error('node tests/bench.cjs old|new|compact')
+const fs=require('node:fs');const cases=require('./cases.cjs');const {run}=process.argv[2]==='compact'?require('./v21-reader.cjs'):require('./reader.cjs')(process.argv[2]||'new');const {samples,glyph,words,join}=require('./test-ink.cjs');
 let seed=4561;
 function r(){seed=Math.imul(1664525,seed)+1013904223>>>0;return seed/4294967296}
 function n(){return (r()+r()+r()-1.5)*2}
